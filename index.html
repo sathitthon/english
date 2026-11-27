@@ -130,6 +130,14 @@ label{display:block;font-weight:600;margin:14px 0 6px}
 .mic.rec svg{display:none}.mic.rec .wave{display:flex}
 .mic.rec{animation:pulse 1.2s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 #ff7a5999}100%{box-shadow:0 0 0 22px #ff7a5900}}
+.preview{margin:6px 16px 4px;padding:12px 14px;border-radius:18px;background:var(--card);border:2px solid var(--pri);box-shadow:var(--shadow)}
+.preview .lbl{font-size:12.5px;color:var(--mute)}
+.preview .en{font-size:17px;margin:2px 0 8px}
+.preview .cd{height:4px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:8px}
+.preview .cd i{display:block;height:100%;width:100%;background:var(--pri);transform-origin:left;animation:cd var(--cd,3s) linear forwards}
+@keyframes cd{to{transform:scaleX(0)}}
+.preview .weak{font-size:13px;color:var(--mute);margin-bottom:8px}
+.preview .row .btn{flex:1;min-height:42px;padding:8px 10px}
 .mixbar{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:0 16px}
 .parts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .parts span{font-size:13px;padding:4px 10px;border-radius:999px;background:#e6f9ec;color:#11602e}
@@ -272,6 +280,7 @@ label{display:block;font-weight:600;margin:14px 0 6px}
       <div class="tools" id="voiceTools" hidden><button class="chip" id="capToggle">ซ่อนข้อความ (ฝึกฟัง)</button><button class="chip" id="replayBtn">ฟังอีกครั้ง</button></div></div>
   </div>
   <div class="msgs" id="msgs"></div>
+  <div class="preview" id="preview" hidden></div>
   <div class="mixbar"><button class="chip" id="hfBtn"></button><button class="chip" id="mixBtn"></button></div>
   <div class="live" id="live"></div>
   <div class="dock">
@@ -363,7 +372,7 @@ label{display:block;font-weight:600;margin:14px 0 6px}
   <button class="btn g w" id="introBtn" style="margin-top:10px">ดูหน้าแนะนำเลขากุยอีกครั้ง</button>
   <label>ข้อมูลในเครื่อง</label>
   <button class="btn g" id="clearAll">ล้างประวัติ สถิติ และคลังทวน</button>
-  <p class="mute" style="margin-top:18px">เวอร์ชัน 2.7</p>
+  <p class="mute" style="margin-top:18px">เวอร์ชัน 2.8</p>
 </section>
 </div>
 
@@ -565,7 +574,7 @@ $('#goSet').onclick=()=>show('settings');$('#setBack').onclick=()=>show('home');
 /* ---------- CHAT ---------- */
 async function startSession(sc){
   if(!hasAI()){toast('ใส่ Claude API Key ในหน้าตั้งค่าก่อนค่ะ');return show('settings')}
-  pending=null;clearHF();
+  pending=null;clearHF();hidePreview();
   S={sc:sc,msgs:[],start:Date.now(),prons:[],fixes:[]};
   $('#chatTitle').textContent=sc.t;$('#msgs').innerHTML='';$('#live').textContent='';$('#stageCap').textContent='';
   show('chat');
@@ -577,7 +586,7 @@ const scrollDown=()=>requestAnimationFrame(()=>window.scrollTo({top:document.bod
 let lastAI='';
 async function addAI(text){
   S.msgs.push({role:'ai',text:text});lastAI=text;$('#stageCap').textContent=text;
-  const m=el('div','m ai');m.append(el('div','en',text));const th=el('div','th');th.hidden=true;m.append(th);
+  const m=el('div','m ai');S.msgs[S.msgs.length-1].el=m;m.append(el('div','en',text));const th=el('div','th');th.hidden=true;m.append(th);
   const tl=el('div','tools');const a=el('button','chip','ฟังอีกครั้ง');a.onclick=()=>say(text);
   const b=el('button','chip','แปลไทย');b.onclick=async()=>{if(th.textContent){th.hidden=!th.hidden;return}b.disabled=true;try{const j=await ai(`Translate to natural Thai. Return JSON {"th":""}. Text: ${JSON.stringify(text)}`);th.textContent=j.th;th.hidden=false}catch(e){toast(e.message)}b.disabled=false};
   const c=el('button','chip','ตอบยังไงดี');c.onclick=()=>suggest(text);
@@ -589,13 +598,16 @@ async function say(text){avState('speaking');await speak(text);avState(rec?'list
 function addMe(res){
   const m=el('div','m me');const en=el('div','en');renderWords(en,res.words,res.text);m.append(en);
   if(res.acc!=null){const sc=el('div','scores');[['ออกเสียง',res.acc],['คล่อง',res.flu],['จังหวะ',res.pros]].forEach(([k,v])=>{if(v!=null)sc.append(el('span','sco',k+' '+v))});m.append(sc)}
-  const fx=el('div','fix');fx.append(el('span','mute','กำลังตรวจประโยค...'));m.append(fx);$('#msgs').append(m);scrollDown();return fx;
+  const fx=el('div','fix');fx.append(el('span','mute','กำลังตรวจประโยค...'));m.append(fx);
+  document.querySelectorAll('.redo').forEach(x=>x.remove());
+  const rd=el('div','tools redo');const a=el('button','chip','พูดใหม่');a.onclick=()=>redoLast('speak');const b=el('button','chip','แก้ข้อความ');b.onclick=()=>redoLast('edit',res);rd.append(a,b);m.append(rd);
+  $('#msgs').append(m);scrollDown();fx._m=m;return fx;
 }
 const transcript=()=>S.msgs.map(x=>(x.role==='ai'?'Coach: ':'Learner: ')+x.text).join('\n');
 async function handleTurn(res){
   if(!res||!res.text){toast('ไม่ได้ยินเสียงค่ะ ลองพูดใหม่');avState('');return}
   if(res.acc!=null){S.prons.push(res);track(res.words)}
-  const fx=addMe(res);const histTxt=transcript();S.msgs.push({role:'me',text:res.text});
+  const fx=addMe(res);const histTxt=transcript();S.msgs.push({role:'me',text:res.text,el:fx._m,res:res});const meEntry=S.msgs[S.msgs.length-1];
   busy=true;avState('thinking');
   try{
     const j=await ai(`You are Kui, a friendly calico cat who is the secretary of the PD15 apartment project and a warm, encouraging English speaking coach for a Thai adult learner.
@@ -635,7 +647,7 @@ Return JSON exactly: {"full_en":"","heard_en":"","thai_parts":[],"reply":"","cor
     }
     if(c.ok||!c.corrected){fx.append(el('span','ok','ประโยคนี้ถูกต้องแล้วค่ะ'))}
     else{
-      const tag=GRAM_TH[c.tag]?c.tag:'other';const g=prof.gram[tag]||(prof.gram[tag]={n:0,ex:''});g.n++;g.ex=c.corrected;saveAll();
+      const tag=GRAM_TH[c.tag]?c.tag:'other';const g=prof.gram[tag]||(prof.gram[tag]={n:0,ex:''});g.n++;g.ex=c.corrected;meEntry.tag=tag;saveAll();
       fx.append(el('div','lbl','ควรพูดว่า'),el('div','',c.corrected));
       if(c.natural&&c.natural!==c.corrected)fx.append(el('div','lbl','แบบเจ้าของภาษา'),el('div','',c.natural));
       if(c.explain_th)fx.append(el('div','mute',c.explain_th));
@@ -653,6 +665,57 @@ function mixLabel(){$('#mixBtn').textContent=cfg.mixed?'โหมดไทยป
 mixLabel();
 $('#mixBtn').onclick=()=>{if(rec)return toast('หยุดพูดก่อนแล้วค่อยเปลี่ยนโหมดค่ะ');cfg.mixed=!cfg.mixed;LS.set('lumi_cfg',cfg);mixLabel();toast(cfg.mixed?'พูดอังกฤษแล้วใช้คำไทยแทรกตรงที่นึกไม่ออกได้เลย (รอบนี้จะไม่ให้คะแนนออกเสียง)':'กลับมาใช้โหมดอังกฤษ ให้คะแนนออกเสียงตามปกติ',4500)};
 let pending=null,rec_mixed=false;
+/* ---------- preview / redo ---------- */
+let pvT=null,pvRes=null;
+const REDO_RE=/\b(scratch that|let me (say|try) (that|it|this) again|let me start (over|again)|say (that|it) again|wait,? (no|wait|let me)|start over|never ?mind)\b/i;
+function hidePreview(){clearTimeout(pvT);pvRes=null;const p=$('#preview');p.hidden=true;p.innerHTML=''}
+function weakIn(words){return (words||[]).filter(w=>{const pa=w.PronunciationAssessment||{};return pa.ErrorType==='Mispronunciation'||(pa.AccuracyScore!=null&&pa.AccuracyScore<60)}).map(w=>w.Word).slice(0,4)}
+function preview(r){
+  hidePreview();
+  if(!r||!r.text){if(cfg.hf){avState('');$('#live').textContent='ไม่ได้ยินเสียงพูด กดไมค์เมื่อพร้อมพูดต่อนะคะ'}else toast('ไม่ได้ยินเสียงค่ะ ลองพูดใหม่');avState('');return}
+  if(REDO_RE.test(r.text)&&r.text.split(/\s+/).length<=8){
+    const last=lastMeIndex();
+    if(last>=0&&!busy){undoTurn(last);toast('ได้ค่ะ ทิ้งประโยคก่อนหน้าแล้ว พูดใหม่ได้เลย')}else toast('พูดใหม่ได้เลยค่ะ');
+    micStart('turn');return;
+  }
+  pvRes=r;avState('');
+  const p=$('#preview');p.innerHTML='';
+  p.append(el('div','lbl','กุยได้ยินว่า'));const en=el('div','en');renderWords(en,r.words,r.text);p.append(en);
+  const wk=weakIn(r.words);
+  if(wk.length){const d=el('div','weak');d.append(document.createTextNode('ถ้ากุยฟังผิด อาจเพราะคำนี้ยังไม่ชัด: '));wk.forEach(w=>{const c=el('button','chip',w);c.style.cssText='min-height:28px;padding:2px 9px;margin:2px';c.onclick=()=>{stopPreviewTimer();practice(w)};d.append(c)});p.append(d)}
+  if(cfg.hf){const cd=el('div','cd');cd.style.setProperty('--cd','3s');cd.append(el('i'));p.append(cd)}
+  const row=el('div','row');
+  const send=el('button','btn','ส่ง');send.onclick=()=>{const x=pvRes;hidePreview();handleTurn(x)};
+  const again=el('button','btn g','พูดใหม่');again.onclick=()=>{hidePreview();micStart('turn')};
+  const edit=el('button','btn g','แก้ข้อความ');edit.onclick=()=>{const x=pvRes;hidePreview();editSheet(x.text,t=>handleTurn({text:t,words:[],mixed:x.mixed,edited:true}))};
+  row.append(send,again,edit);p.append(row);p.hidden=false;scrollDown();
+  p.onpointerdown=e=>{if(e.target.closest('.btn'))return;stopPreviewTimer()};
+  if(cfg.hf)pvT=setTimeout(()=>{if(pvRes===r){hidePreview();handleTurn(r)}},3000);
+}
+function stopPreviewTimer(){clearTimeout(pvT);const cd=$('#preview .cd');if(cd)cd.remove()}
+function editSheet(text,done){openSheet(p=>{sheetHead(p,'แก้ข้อความที่กุยฟังผิด');const t=el('textarea','inp');t.value=text;p.append(t);
+  p.append(el('p','mute','แก้เฉพาะคำที่กุยได้ยินผิด รอบนี้จะตรวจแค่ไวยากรณ์ ไม่ให้คะแนนออกเสียงค่ะ'));
+  const b=el('button','btn w','ส่งข้อความนี้');b.onclick=()=>{const v=t.value.trim();if(!v)return;closeSheet();done(v)};p.append(b);setTimeout(()=>{t.focus();t.setSelectionRange(t.value.length,t.value.length)},50)})}
+function lastMeIndex(){if(!S)return -1;for(let i=S.msgs.length-1;i>=0;i--)if(S.msgs[i].role==='me')return i;return -1}
+function untrack(words){(words||[]).forEach(w=>{const pa=w.PronunciationAssessment||{};if(pa.AccuracyScore==null)return;const k=String(w.Word||'').toLowerCase();const ww=prof.words[k];if(ww){ww.n=Math.max(0,ww.n-1);if(pa.AccuracyScore<70)ww.bad=Math.max(0,ww.bad-1)}
+  (w.Phonemes||[]).forEach(f=>{const sc=f.PronunciationAssessment&&f.PronunciationAssessment.AccuracyScore;const q=prof.snd[f.Phoneme];if(sc==null||!q)return;q.n=Math.max(0,q.n-1);q.sum=Math.max(0,q.sum-sc);if(sc<60)q.bad=Math.max(0,q.bad-1)})})}
+function undoTurn(i){
+  const me=S.msgs[i];
+  S.msgs.slice(i).forEach(m=>m.el&&m.el.remove());S.msgs.splice(i);
+  if(me.res&&me.res.acc!=null){untrack(me.res.words);const k=S.prons.indexOf(me.res);if(k>=0)S.prons.splice(k,1)}
+  if(me.tag&&prof.gram[me.tag]){prof.gram[me.tag].n=Math.max(0,prof.gram[me.tag].n-1)}
+  saveAll();pending=null;hfDone=null;
+  const ai=[...S.msgs].reverse().find(m=>m.role==='ai');lastAI=ai?ai.text:'';$('#stageCap').textContent=lastAI;
+  const prevMe=S.msgs[lastMeIndex()];if(prevMe&&prevMe.el&&!prevMe.el.querySelector('.redo')){}
+}
+function redoLast(mode,res){
+  if(busy)return toast('รอกุยตอบเสร็จก่อนค่ะ');
+  const i=lastMeIndex();if(i<0)return;
+  stopSpeak();clearHF();if(rec){stopRec();$('#micBtn').classList.remove('rec')}hidePreview();
+  if(mode==='edit'){const orig=S.msgs[i].text;editSheet(orig,t=>{undoTurn(i);handleTurn({text:t,words:[],mixed:false,edited:true})});return}
+  undoTurn(i);toast('ทิ้งประโยคนั้นแล้ว พูดใหม่ได้เลยค่ะ');micStart('turn');
+}
+
 /* ---------- hands-free (continuous talk) ---------- */
 let hfListening=false,hfMode='turn',hfT=null,hfIdleT=null,hfTarget='',hfDone=null;
 const chatOn=()=>$('#chat').classList.contains('on');
@@ -677,15 +740,16 @@ async function micStop(){
   if(hfMode==='practice'){const d=hfDone;hfDone=null;hfMode='turn';d&&d(r);return}
   if(r)r.mixed=rec_mixed;
   if(cfg.hf&&(!r||!r.text)){avState('');$('#live').textContent='ไม่ได้ยินเสียงพูด กดไมค์เมื่อพร้อมพูดต่อนะคะ';return}
-  handleTurn(r);
+  preview(r);
 }
-function hfNext(){if(cfg.hf&&chatOn()&&!pending&&!busy&&!rec&&!$('#sheet').classList.contains('on'))setTimeout(()=>micStart('turn'),250)}
+function hfNext(){if(cfg.hf&&chatOn()&&!pending&&!busy&&!rec&&!pvRes&&!$('#sheet').classList.contains('on'))setTimeout(()=>micStart('turn'),250)}
 $('#hfBtn').onclick=()=>{cfg.hf=!cfg.hf;LS.set('lumi_cfg',cfg);hfLabel();
   if(cfg.hf){toast('เปิดคุยต่อเนื่องแล้ว กุยพูดจบจะฟังต่อเอง พอคุณหยุดพูดกุยจะตอบเองค่ะ',4500);if(!rec)hfNext()}
   else{clearHF();toast('ปิดคุยต่อเนื่องแล้ว กลับมากดไมค์ทีละครั้งค่ะ')}};
 hfLabel();
 $('#micBtn').onclick=async()=>{
   if(rec)return micStop();
+  if(pvRes){hidePreview();return micStart('turn')}
   if(pending&&!cfg.hf)return toast('พูดประโยคเต็มหรือกด "ข้ามไปก่อน" ก่อนค่ะ');
   if(busy)return toast('รอเลขากุยตอบก่อนค่ะ');
   if(pending&&cfg.hf&&hfDone)return micStart('practice',hfTarget);
@@ -778,8 +842,8 @@ function drill(ph){const ws=DRILL[ph];const step=i=>{if(i>=ws.length){closeSheet
 $('#ownGo').onclick=()=>{const t=$('#ownText').value.trim();if(!t)return toast('พิมพ์ประโยคก่อนค่ะ');practice(t)};
 
 /* ---------- summary ---------- */
-$('#chatBack').onclick=()=>{clearHF();if(rec)stopRec();stopSpeak();show('home')};
-$('#endBtn').onclick=async()=>{clearHF();pending=null;
+$('#chatBack').onclick=()=>{clearHF();hidePreview();if(rec)stopRec();stopSpeak();show('home')};
+$('#endBtn').onclick=async()=>{clearHF();pending=null;if(pvRes){const x=pvRes;hidePreview();}
   if(rec){await stopRec();$('#micBtn').classList.remove('rec')}
   stopSpeak();
   const mine=S.msgs.filter(m=>m.role==='me');if(!mine.length){show('home');return}
