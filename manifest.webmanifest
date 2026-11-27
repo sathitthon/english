@@ -1,11 +1,10 @@
 {
   "name": "ครูกุย English",
   "short_name": "ครูกุย",
-  "description": "เลขากุย แมวเลขาประจำ PD15 ชวนฝึกพูดภาษาอังกฤษ",
+  "description": "ครูกุย ครูแมวสามสีจาก PD15 ชวนฝึกพูดภาษาอังกฤษ",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#262b66",
   "theme_color": "#262b66",
   "lang": "th",
