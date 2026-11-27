@@ -13,6 +13,7 @@
 <title>Kru Kui English</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/microsoft-cognitiveservices-speech-sdk@1.45.0/distrib/browser/microsoft.cognitiveservices.speech.sdk.bundle-min.js"></script>
 <style>
 /* VOICE: warm private tutor. IDEA: a pocket classroom with Kru Kui as a living character. PICTURE: Kru Kui avatar. COLOUR: indigo night + coral. TYPE: IBM Plex Sans Thai + Outfit. LAYOUT: phone-first, bottom tabs. */
@@ -324,6 +325,8 @@ label{display:block;font-weight:600;margin:14px 0 6px}
     <button class="btn g" id="testVoice">ทดสอบเสียง</button>
   </div>
   <p class="mute" id="testOut"></p>
+  <label>ใช้ในเครื่องอื่น</label>
+  <button class="btn g w" id="qrBtn">ส่งการตั้งค่าไปมือถือ (QR code)</button>
   <label>ข้อมูลในเครื่อง</label>
   <button class="btn g" id="clearAll">ล้างประวัติ สถิติ และคลังทวน</button>
 </section>
@@ -757,9 +760,32 @@ function onboard(){
   go(0);
 }
 
+
+/* ---------- transfer settings via QR ---------- */
+const XF=['provider','clKey','clModel','azKey','azRegion','gemKey','gemModel','level','voice','rate','goalMin','theme'];
+$('#qrBtn').onclick=()=>{readSet();
+  if(!hasAI()&&!cfg.azKey)return toast('ยังไม่มี Key ในเครื่องนี้ครับ');
+  const o={};XF.forEach(k=>{if(cfg[k]!==''&&cfg[k]!=null)o[k]=cfg[k]});
+  const url=location.origin+location.pathname+'#kk='+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+  openSheet(p=>{sheetHead(p,'สแกนด้วยมือถือ');
+    if(typeof qrcode!=='function'){p.append(el('p','mute','โหลดตัวสร้าง QR ไม่สำเร็จ ลองรีเฟรชหน้าแล้วกดใหม่ครับ'));return}
+    const q=qrcode(0,'L');q.addData(url);q.make();
+    const box=el('div');box.style.cssText='background:#fff;padding:14px;border-radius:16px;width:min(320px,80vw);margin:6px auto';const img=el('img');img.src=q.createDataURL(6,2);img.alt='QR code การตั้งค่า';img.style.cssText='width:100%;display:block;image-rendering:pixelated';box.append(img);p.append(box);
+    p.append(el('p','','เปิดกล้องมือถือ สแกน QR นี้ แล้วกดเปิดลิงก์ใน Chrome การตั้งค่าและ Key จะถูกใส่ให้อัตโนมัติครับ'));
+    p.append(el('p','mute','QR นี้มี Key ของคุณอยู่ อย่าแคปหน้าจอหรือส่งให้คนอื่น และปิดหน้านี้เมื่อสแกนเสร็จ'));
+  });
+};
+function importFromHash(){
+  if(!location.hash.startsWith('#kk='))return false;
+  try{const o=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(4)))));XF.forEach(k=>{if(o[k]!=null)cfg[k]=o[k]});LS.set('lumi_cfg',cfg);LS.set('kk_onboarded',1);applyTheme();toast('รับการตั้งค่าจากเครื่องอื่นเรียบร้อยครับ',4000)}
+  catch(e){toast('QR ไม่ถูกต้อง ลองสแกนใหม่ครับ')}
+  history.replaceState(null,'',location.pathname);return true;
+}
+const imported=importFromHash();
+
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 renderHome();
-if(!LS.get('kk_onboarded',0))onboard();
+if(!imported&&!LS.get('kk_onboarded',0))onboard();
 }
 </script>
 </body>
