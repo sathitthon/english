@@ -5,65 +5,108 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#23285c">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Kru Kui English">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ครูกุย">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Kru Kui English</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/microsoft-cognitiveservices-speech-sdk@1.45.0/distrib/browser/microsoft.cognitiveservices.speech.sdk.bundle-min.js"></script>
 <style>
-:root{--bg:#f7f4ef;--card:#fff;--ink:#1c1d33;--mute:#6b6c80;--line:#e6e1d8;--pri:#23285c;--pri2:#3a42a0;--acc:#ff7a59;--good:#1f9d63;--mid:#d99a00;--bad:#e0453a;--soft:#eef0fb}
-@media(prefers-color-scheme:dark){:root{--bg:#121325;--card:#1c1e36;--ink:#eceaf4;--mute:#a3a3b8;--line:#2d2f4d;--pri:#8f98ff;--pri2:#b3b9ff;--soft:#24274a}}
+/* VOICE: warm private tutor. IDEA: a pocket classroom with Kru Kui as a living character. PICTURE: Kru Kui avatar. COLOUR: indigo night + coral. TYPE: IBM Plex Sans Thai + Outfit. LAYOUT: phone-first, bottom tabs. */
+:root{--bg:#f6f3ee;--card:#fff;--ink:#1b1c33;--mute:#6b6c80;--line:#e7e1d7;--pri:#262b66;--pri-ink:#fff;--soft:#eceefb;--acc:#ff7a59;--acc2:#ffb199;--good:#1c9a60;--mid:#d29500;--bad:#e0453a;--shadow:0 6px 24px #1b1c3314}
+:root[data-theme=dark]{--bg:#0f1022;--card:#1a1c35;--ink:#ecebf5;--mute:#a2a2ba;--line:#2a2d4c;--pri:#8e97ff;--pri-ink:#0f1022;--soft:#23264a;--shadow:0 6px 24px #0006}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1022;--card:#1a1c35;--ink:#ecebf5;--mute:#a2a2ba;--line:#2a2d4c;--pri:#8e97ff;--pri-ink:#0f1022;--soft:#23264a;--shadow:0 6px 24px #0006}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none}
-.app{max-width:720px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
-header{display:flex;align-items:center;gap:10px;padding:14px 16px}
-header h1{font:700 22px/1.1 Outfit,sans-serif;margin:0;flex:1}
-header h1 small{display:block;font:500 13px "IBM Plex Sans Thai";color:var(--mute)}
-.ib{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line)}
+button{cursor:pointer;border:0;background:none;padding:0}
+.app{max-width:720px;margin:0 auto;min-height:100vh;padding:env(safe-area-inset-top) 0 calc(78px + env(safe-area-inset-bottom))}
+.view{display:none;padding:12px 16px 24px}
+.view.on{display:block}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.top h1{flex:1;margin:0;font:800 22px/1.1 Outfit,"IBM Plex Sans Thai"}
+.top h1 small{display:block;font:500 13px "IBM Plex Sans Thai";color:var(--mute)}
+.ib{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);flex:none}
 .ib svg{width:22px;height:22px}
-.view{display:none;flex:1;flex-direction:column;padding:0 16px 24px}
-.view.on{display:flex}
-.hero{background:var(--pri);color:#fff;border-radius:24px;padding:20px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;position:relative;overflow:hidden}
-@media(prefers-color-scheme:dark){.hero{background:#2a2f73}}
-.hero h2{margin:0;font:700 24px/1.2 "IBM Plex Sans Thai"}
-.hero p{margin:6px 0 0;opacity:.85;font-size:15px}
-.orb{width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd2c4,#ff7a59 55%,#c94a2e);box-shadow:0 10px 30px #0005,inset 0 -6px 14px #0003}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
-.stat b{display:block;font:700 26px/1.1 Outfit}
-.stat span{font-size:13px;color:var(--mute)}
-h3{font-size:17px;margin:18px 0 10px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.sc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:2px;min-height:96px}
-.sc b{font-size:16px}
-.sc i{font-style:normal;font-size:13px;color:var(--mute)}
-.sc:active{transform:scale(.98)}
-.row{display:flex;gap:8px;align-items:center}
-.inp{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:16px}
-textarea.inp{min-height:84px;resize:vertical}
-.btn{min-height:44px;padding:10px 16px;border-radius:14px;background:var(--pri);color:#fff;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-@media(prefers-color-scheme:dark){.btn{color:#121325}}
+h2{font-size:18px;margin:22px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
+.mute{color:var(--mute);font-size:14px}
+.btn{min-height:46px;padding:10px 18px;border-radius:14px;background:var(--pri);color:var(--pri-ink);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .btn.g{background:var(--soft);color:var(--ink)}
 .btn.a{background:var(--acc);color:#fff}
+.btn.w{width:100%}
 .btn:disabled{opacity:.5}
-.banner{background:#fff3e6;color:#7a3c00;border:1px solid #ffd3a8;border-radius:16px;padding:12px 14px;margin-top:14px;font-size:15px}
-@media(prefers-color-scheme:dark){.banner{background:#3a2a1a;color:#ffd7ad;border-color:#5a3d1f}}
+.row{display:flex;gap:8px;align-items:center}
+.wrap{flex-wrap:wrap}
+.inp{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:16px}
+textarea.inp{min-height:84px;resize:vertical}
+label{display:block;font-weight:600;margin:14px 0 6px}
+/* hero */
+.hero{background:var(--pri);color:var(--pri-ink);border-radius:26px;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) 124px;gap:6px;align-items:center;overflow:hidden;position:relative}
+:root[data-theme=dark] .hero{background:#272c72;color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hero{background:#272c72;color:#fff}}
+.hero h3{margin:0;font-size:22px;line-height:1.25}
+.hero p{margin:6px 0 12px;opacity:.85;font-size:14px}
+.hero .btn{background:var(--acc);color:#fff}
+.goal{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;margin-top:12px}
+.ring{width:84px;height:84px}
+.ring circle{fill:none;stroke-width:9}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpi b{display:block;font:800 24px/1.1 Outfit}
+.kpi span{font-size:12px;color:var(--mute)}
+.focus{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:13px;padding:5px 10px;border-radius:999px;background:var(--soft)}
+.tag.bad{background:#ffe4dd;color:#9a2a17}
+:root[data-theme=dark] .tag.bad{background:#4a2420;color:#ffc2b5}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tag.bad{background:#4a2420;color:#ffc2b5}}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:104px}
+.sc .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--soft);font:700 15px Outfit;color:var(--pri)}
+.sc b{font-size:15px}
+.sc i{font-style:normal;font-size:12.5px;color:var(--mute)}
+/* avatar */
+.kui{width:100%;height:auto;display:block;overflow:visible}
+.kui .eye{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.kui .mouth{transform-box:fill-box;transform-origin:center}
+.speaking .kui .mouth{animation:talk .28s infinite alternate}
+@keyframes talk{from{transform:scaleY(.35)}to{transform:scaleY(1.25)}}
+.listening .kui .head{animation:nod 1.6s ease-in-out infinite;transform-origin:100px 180px}
+@keyframes nod{0%,100%{transform:rotate(0)}50%{transform:rotate(-4deg) translateY(2px)}}
+.thinking .kui .dots{opacity:1}
+.kui .dots{opacity:0;transition:opacity .2s}
+.kui .dots circle{animation:dot 1s infinite}
+.kui .dots circle:nth-child(2){animation-delay:.15s}.kui .dots circle:nth-child(3){animation-delay:.3s}
+@keyframes dot{50%{transform:translateY(-5px)}}
 /* chat */
 #chat{padding:0}
-.chatbar{display:flex;align-items:center;gap:8px;padding:0 16px 8px}
-.chatbar .t{flex:1;font-weight:600}
-.msgs{flex:1;overflow-y:auto;padding:8px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.chathead{display:flex;align-items:center;gap:8px;padding:10px 16px}
+.chathead .t{flex:1;font-weight:700;line-height:1.2}
+.chathead .t small{display:block;font-weight:400;color:var(--mute);font-size:12.5px}
+.stage{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;margin:0 16px;padding:10px 14px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
+.stage .cap{font-size:15px}
+.stage .st{font-size:12.5px;color:var(--mute)}
+.voice .stage{grid-template-columns:1fr;text-align:center;padding:24px 18px;min-height:56vh;align-content:center}
+.voice .stage .av{width:min(240px,62vw);margin:0 auto}
+.stage .cap{display:none}
+.voice .stage .cap{display:block;font-size:20px;line-height:1.4;margin-top:10px}
+.voice .msgs{display:none}
+.hidecap .stage .cap{filter:blur(7px)}
+.msgs{padding:12px 16px 8px;display:flex;flex-direction:column;gap:12px;min-height:40vh}
 .m{max-width:88%;padding:12px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
 .m.ai{align-self:flex-start;border-bottom-left-radius:6px}
 .m.me{align-self:flex-end;background:var(--soft);border-bottom-right-radius:6px}
 .m .en{font-size:17px}
 .m .th{font-size:14px;color:var(--mute);margin-top:6px}
 .tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chip{font-size:13px;padding:6px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);min-height:32px}
-.w{border-radius:6px;padding:0 2px;cursor:pointer}
+.chip{font-size:13px;padding:6px 11px;border-radius:999px;background:var(--bg);border:1px solid var(--line);min-height:34px}
+.chip.on{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
+.w{border-radius:6px;padding:0 1px;cursor:pointer}
 .w.good{color:var(--good)}
 .w.mid{color:var(--mid);text-decoration:underline dotted}
 .w.bad{color:var(--bad);text-decoration:underline wavy;font-weight:600}
@@ -73,133 +116,226 @@ textarea.inp{min-height:84px;resize:vertical}
 .fix{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--card);border-left:4px solid var(--acc);font-size:15px}
 .fix .lbl{font-size:12px;color:var(--mute)}
 .fix .ok{color:var(--good)}
-.typing{align-self:flex-start;color:var(--mute);font-size:14px}
-.dock{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.dock{position:sticky;bottom:0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:linear-gradient(transparent,var(--bg) 35%)}
 .dock .side{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mute)}
-.mic{width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd2c4,#ff7a59 55%,#c94a2e);display:grid;place-items:center;color:#fff;box-shadow:0 8px 24px #ff7a5966}
+.mic{width:80px;height:80px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd5c7,var(--acc) 55%,#c94a2e);display:grid;place-items:center;color:#fff;box-shadow:0 8px 24px #ff7a5966;position:relative}
 .mic svg{width:32px;height:32px}
+.mic .wave{display:none;gap:4px;align-items:center;height:30px}
+.mic .wave i{width:4px;border-radius:3px;background:#fff;animation:wv .9s ease-in-out infinite}
+.mic .wave i:nth-child(2){animation-delay:.1s}.mic .wave i:nth-child(3){animation-delay:.25s}.mic .wave i:nth-child(4){animation-delay:.4s}.mic .wave i:nth-child(5){animation-delay:.55s}
+@keyframes wv{0%,100%{height:6px}50%{height:28px}}
+.mic.rec svg{display:none}.mic.rec .wave{display:flex}
 .mic.rec{animation:pulse 1.2s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 #ff7a5999}100%{box-shadow:0 0 0 22px #ff7a5900}}
-@media(prefers-reduced-motion:reduce){.mic.rec{animation:none;outline:4px solid var(--acc)}}
 .live{text-align:center;color:var(--mute);font-size:14px;min-height:22px;padding:0 16px}
+/* tabs */
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:10}
+.tabs div{display:grid;grid-template-columns:repeat(4,1fr);width:100%;max-width:720px}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 8px;font-size:12px;color:var(--mute);min-height:64px}
+.tabs button svg{width:24px;height:24px}
+.tabs button.on{color:var(--pri);font-weight:600}
+/* progress */
+.chart{width:100%;height:150px;display:block}
+.legend{display:flex;gap:12px;font-size:12.5px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.bar{height:9px;border-radius:6px;background:var(--line);overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.ws{display:grid;grid-template-columns:64px minmax(0,1fr) 44px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.ws:last-child{border:0}
+.ws b{font:700 20px Outfit;text-align:center}
+.ws .n{text-align:right;font-size:13px;color:var(--mute)}
+.badges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.bdg{text-align:center;font-size:11.5px;color:var(--mute)}
+.bdg .md{width:56px;height:56px;margin:0 auto 4px;border-radius:50%;display:grid;place-items:center;font:800 17px Outfit;background:var(--line);color:var(--mute)}
+.bdg.got .md{background:radial-gradient(circle at 35% 30%,#ffe3a3,#f4b400 60%,#b07c00);color:#5a3d00;box-shadow:0 4px 12px #f4b40055}
+.bdg.got{color:var(--ink)}
+.hist{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.hist:last-child{border:0}
 /* sheet */
-.sheet{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:30}
 .sheet.on{display:flex}
-.panel{background:var(--bg);width:100%;max-width:720px;border-radius:24px 24px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto}
-.panel h4{margin:0 0 10px;font-size:18px;display:flex;justify-content:space-between;align-items:center}
+.panel{background:var(--bg);width:100%;max-width:720px;border-radius:26px 26px 0 0;padding:18px 16px calc(22px + env(safe-area-inset-bottom));max-height:90vh;overflow-y:auto}
+.panel h4{margin:0 0 10px;font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .target{font-size:20px;font-weight:600;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:8px 0}
 .ph{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.ph span{padding:6px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:15px}
+.ph span{padding:6px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:15px;text-align:center}
 .ph span b{display:block;font-size:12px}
-.big{font:700 44px/1 Outfit;text-align:center;margin:10px 0}
-.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:4px 0 10px}
-.bar i{display:block;height:100%;background:var(--pri)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
-.card .bad{color:var(--bad);text-decoration:line-through}
-.mute{color:var(--mute);font-size:14px}
-label{display:block;font-weight:600;margin:14px 0 6px}
-.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;display:none;z-index:30;max-width:90vw;text-align:center}
+.big{font:800 46px/1 Outfit;text-align:center;margin:10px 0}
+.dotsnav{display:flex;gap:6px;justify-content:center;margin:6px 0 10px}
+.dotsnav i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dotsnav i.on{background:var(--acc);width:22px;border-radius:5px}
+.seg{display:flex;background:var(--soft);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;min-height:40px;border-radius:10px;font-size:14px}
+.seg button.on{background:var(--card);font-weight:600;box-shadow:var(--shadow)}
+.toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;display:none;z-index:40;max-width:90vw;text-align:center}
 .toast.on{display:block}
-a{color:var(--pri2)}
+.banner{background:#fff3e6;color:#7a3c00;border:1px solid #ffd3a8;border-radius:16px;padding:12px 14px;margin-top:12px;font-size:14.5px}
+:root[data-theme=dark] .banner{background:#3a2a1a;color:#ffd7ad;border-color:#5a3d1f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .banner{background:#3a2a1a;color:#ffd7ad;border-color:#5a3d1f}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
-<div class="app">
-<header>
-  <h1>Kru Kui English<small>โค้ชพูดภาษาอังกฤษส่วนตัว</small></h1>
-  <button class="ib" id="goReview" aria-label="คลังทวน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></button>
-  <button class="ib" id="goSet" aria-label="ตั้งค่า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-</header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="face" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffd9c9"/><stop offset=".6" stop-color="#ffa587"/><stop offset="1" stop-color="#f07a56"/></radialGradient>
+    <symbol id="kru" viewBox="0 0 200 200">
+      <ellipse cx="100" cy="188" rx="58" ry="8" fill="#0000001f"/>
+      <g class="head">
+        <path d="M52 168c6-20 26-30 48-30s42 10 48 30z" fill="#262b66"/>
+        <path d="M86 140h28l-14 16z" fill="#fff"/>
+        <circle cx="100" cy="92" r="66" fill="url(#face)"/>
+        <path d="M44 74c6-34 34-50 62-48 28 2 50 20 52 46-10-12-26-18-42-16-8-10-22-12-34-6-14 0-28 8-38 24z" fill="#262b66"/>
+        <circle cx="146" cy="34" r="9" fill="#ff7a59"/>
+        <circle cx="36" cy="100" r="9" fill="#f6916f"/><circle cx="164" cy="100" r="9" fill="#f6916f"/>
+        <g fill="none" stroke="#262b66" stroke-width="4"><circle cx="76" cy="96" r="17"/><circle cx="124" cy="96" r="17"/><path d="M93 95q7-5 14 0"/></g>
+        <ellipse class="eye" cx="76" cy="97" rx="6" ry="7.5" fill="#1b1c33"/><ellipse class="eye" cx="124" cy="97" rx="6" ry="7.5" fill="#1b1c33"/>
+        <circle cx="78.5" cy="94" r="2" fill="#fff"/><circle cx="126.5" cy="94" r="2" fill="#fff"/>
+        <ellipse cx="60" cy="120" rx="9" ry="5" fill="#ff6f6f55"/><ellipse cx="140" cy="120" rx="9" ry="5" fill="#ff6f6f55"/>
+        <ellipse class="mouth" cx="100" cy="126" rx="12" ry="7" fill="#7a2416"/>
+        <path d="M90 123q10 5 20 0" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      </g>
+      <g class="dots" fill="#ff7a59"><circle cx="160" cy="44" r="5"/><circle cx="174" cy="36" r="5"/><circle cx="188" cy="28" r="5"/></g>
+    </symbol>
+  </defs>
+</svg>
+<div class="app" id="app">
 
 <!-- HOME -->
 <section class="view on" id="home">
+  <div class="top">
+    <h1>Kru Kui English<small id="greet">ครูกุย โค้ชพูดอังกฤษส่วนตัว</small></h1>
+    <button class="ib" id="goSet" aria-label="ตั้งค่า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
+  </div>
   <div class="hero">
-    <div><h2>วันนี้ฝึกพูดเรื่องอะไรดีครับ</h2><p>เลือกสถานการณ์ แล้วกดไมค์พูดได้เลย ครูกุยจะช่วยแก้ประโยคและตรวจการออกเสียงให้</p></div>
-    <div class="orb" aria-hidden="true"></div>
+    <div><h3 id="heroT">พร้อมฝึกพูดวันนี้ไหมครับ</h3><p id="heroP">บทเรียนวันนี้ 5 ประโยค ปรับตามจุดอ่อนของคุณ</p><button class="btn" id="lessonBtn">เริ่มบทเรียนวันนี้</button></div>
+    <div class="av"><svg class="kui"><use href="#kru"/></svg></div>
   </div>
-  <div id="setupBanner" class="banner" hidden>ยังไม่ได้ใส่ Key ครับ กดไอคอนเฟือง (ตั้งค่า) มุมขวาบน เพื่อใส่ Azure Key และ Claude API Key ก่อนเริ่มใช้งาน</div>
-  <div class="stats">
-    <div class="stat"><b id="stStreak">0</b><span>วันติดกัน</span></div>
-    <div class="stat"><b id="stSess">0</b><span>บทสนทนา</span></div>
-    <div class="stat"><b id="stRev">0</b><span>ประโยคที่เก็บ</span></div>
+  <div id="setupBanner" class="banner" hidden>ยังไม่ได้ใส่ Key ครับ กดรูปเฟืองมุมขวาบนเพื่อใส่ Claude API Key และ Azure Key</div>
+  <div class="card goal" style="margin-top:12px">
+    <svg class="ring" viewBox="0 0 84 84"><circle cx="42" cy="42" r="36" stroke="var(--line)"/><circle id="ringFg" cx="42" cy="42" r="36" stroke="var(--acc)" stroke-linecap="round" stroke-dasharray="226" stroke-dashoffset="226" transform="rotate(-90 42 42)"/><text id="ringT" x="42" y="47" text-anchor="middle" font-family="Outfit" font-weight="800" font-size="16" fill="currentColor">0/10</text></svg>
+    <div class="kpis">
+      <div class="kpi"><b id="kStreak">0</b><span>วันติดกัน</span></div>
+      <div class="kpi"><b id="kSess">0</b><span>บทสนทนา</span></div>
+      <div class="kpi"><b id="kPron">-</b><span>ออกเสียงล่าสุด</span></div>
+    </div>
   </div>
-  <h3>เลือกสถานการณ์</h3>
+  <div class="card" style="margin-top:10px" id="focusCard"><b>ครูกุยกำลังช่วยคุณฝึก</b><div class="focus" id="focusTags"></div></div>
+  <h2>คุยตามสถานการณ์</h2>
   <div class="grid" id="scGrid"></div>
-  <h3>หรือกำหนดหัวข้อเอง</h3>
-  <div class="row"><input class="inp" id="customTopic" placeholder="เช่น คุยเรื่องฟุตบอล, ต่อราคากับร้านค้า"><button class="btn" id="customGo">เริ่ม</button></div>
+  <h2>หรือกำหนดหัวข้อเอง</h2>
+  <div class="row"><input class="inp" id="customTopic" placeholder="เช่น คุยเรื่องฟุตบอล ต่อราคาร้านค้า"><button class="btn" id="customGo">เริ่ม</button></div>
 </section>
 
 <!-- CHAT -->
 <section class="view" id="chat">
-  <div class="chatbar">
+  <div class="chathead">
     <button class="ib" id="chatBack" aria-label="กลับ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
-    <div class="t" id="chatTitle"></div>
-    <button class="btn g" id="endBtn">จบและสรุป</button>
+    <div class="t"><span id="chatTitle"></span><small>แตะคำสีแดงเพื่อดูวิธีออกเสียง</small></div>
+    <button class="ib" id="voiceBtn" aria-label="โหมดเสียงเต็มจอ" title="โหมดเสียง"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6M8 6v12M12 3v18M16 7v10M20 10v4"/></svg></button>
+    <button class="btn g" id="endBtn">จบ</button>
+  </div>
+  <div class="stage" id="stage">
+    <div class="av"><svg class="kui"><use href="#kru"/></svg></div>
+    <div><div class="st" id="stageSt">ครูกุยพร้อมคุยแล้ว</div><div class="cap" id="stageCap"></div>
+      <div class="tools" id="voiceTools" hidden><button class="chip" id="capToggle">ซ่อนข้อความ (ฝึกฟัง)</button><button class="chip" id="replayBtn">ฟังอีกครั้ง</button></div></div>
   </div>
   <div class="msgs" id="msgs"></div>
   <div class="live" id="live"></div>
   <div class="dock">
-    <button class="side" id="helpBtn"><span class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h0"/></svg></span>พูดไม่ออก</button>
-    <button class="mic" id="micBtn" aria-label="กดพูด"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg></button>
-    <button class="side" id="typeBtn"><span class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h0M10 10h0M14 10h0M18 10h0M7 14h10"/></svg></span>พิมพ์แทน</button>
+    <button class="side" id="helpBtn"><span class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h0"/></svg></span>พูดไม่ออก</button>
+    <button class="mic" id="micBtn" aria-label="กดพูด"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg><span class="wave"><i></i><i></i><i></i><i></i><i></i></span></button>
+    <button class="side" id="typeBtn"><span class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M7 14h10"/></svg></span>พิมพ์แทน</button>
   </div>
 </section>
 
 <!-- SUMMARY -->
 <section class="view" id="summary">
-  <h3 style="margin-top:0">สรุปบทสนทนา</h3>
-  <div id="sumBody"><p class="mute">กำลังวิเคราะห์...</p></div>
-  <button class="btn" id="sumHome" style="margin-top:12px">กลับหน้าแรก</button>
+  <div class="top"><h1>สรุปบทสนทนา<small id="sumSub"></small></h1></div>
+  <div id="sumBody"></div>
+  <button class="btn w" id="sumHome" style="margin-top:14px">กลับหน้าแรก</button>
+</section>
+
+<!-- PRACTICE TAB -->
+<section class="view" id="practiceTab">
+  <div class="top"><h1>ฝึกพูด<small>เลือกวิธีฝึกที่ต้องการ</small></h1></div>
+  <div class="card"><b>บทเรียนวันนี้</b><p class="mute">ครูกุยเลือก 5 ประโยคจากเสียงและไวยากรณ์ที่คุณยังพลาดบ่อย</p><button class="btn a w" id="lessonBtn2">เริ่มบทเรียน</button></div>
+  <div class="card" style="margin-top:10px"><b>ฝึกเสียงที่ยังอ่อน</b><p class="mute">ฝึกคำสั้น ๆ ที่มีเสียงที่คุณออกเพี้ยนบ่อย</p><div id="soundDrill" class="focus"></div></div>
+  <div class="card" style="margin-top:10px"><b>ฝึกประโยคของคุณเอง</b><p class="mute">พิมพ์ภาษาอังกฤษที่อยากพูดให้คล่อง แล้วฝึกออกเสียง</p><textarea class="inp" id="ownText" placeholder="e.g. The rent includes water, but electricity is charged by the meter."></textarea><button class="btn w" id="ownGo" style="margin-top:8px">ฝึกประโยคนี้</button></div>
 </section>
 
 <!-- REVIEW -->
 <section class="view" id="review">
-  <div class="row" style="margin-bottom:10px"><button class="ib" data-home aria-label="กลับ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button><h3 style="margin:0">คลังประโยคทวน</h3></div>
+  <div class="top"><h1>คลังทวน<small id="revSub"></small></h1></div>
   <div id="revList"></div>
+</section>
+
+<!-- PROGRESS -->
+<section class="view" id="progress">
+  <div class="top"><h1>พัฒนาการ<small>ข้อมูลเก็บในเครื่องนี้เท่านั้น</small></h1></div>
+  <div class="card"><b>คะแนนย้อนหลัง</b><svg class="chart" id="chart" viewBox="0 0 320 150" preserveAspectRatio="none"></svg><div class="legend"><span><i style="background:var(--acc)"></i>ออกเสียง</span><span><i style="background:var(--pri)"></i>ไวยากรณ์</span><span><i style="background:var(--good)"></i>ความคล่อง</span></div></div>
+  <h2>เสียงที่ยังพลาดบ่อย</h2>
+  <div class="card" id="weakSounds"></div>
+  <h2>ไวยากรณ์ที่ผิดซ้ำ</h2>
+  <div class="card" id="weakGram"></div>
+  <h2>เหรียญรางวัล</h2>
+  <div class="card badges" id="badges"></div>
+  <h2>ประวัติบทสนทนา</h2>
+  <div class="card" id="histList"></div>
 </section>
 
 <!-- SETTINGS -->
 <section class="view" id="settings">
-  <div class="row"><button class="ib" data-home aria-label="กลับ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button><h3 style="margin:0">ตั้งค่า</h3></div>
-  <p class="mute">Key ทั้งหมดเก็บในเครื่องนี้เท่านั้น ส่งไปเฉพาะผู้ให้บริการนั้น ๆ (Microsoft, Anthropic หรือ Google)</p>
+  <div class="top"><button class="ib" id="setBack" aria-label="กลับ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button><h1>ตั้งค่า</h1></div>
+  <p class="mute">Key เก็บในเครื่องนี้ และส่งไปเฉพาะผู้ให้บริการนั้น ๆ (Anthropic, Microsoft, Google)</p>
+  <label for="provider">สมองของครูกุย (AI)</label>
+  <select class="inp" id="provider"><option value="claude">Claude (Anthropic)</option><option value="gemini">Gemini (Google)</option></select>
+  <label for="clKey">Claude API Key <span class="mute">(ขึ้นต้นด้วย sk-ant-)</span></label>
+  <input class="inp" id="clKey" type="password" autocomplete="off">
+  <label for="clModel">Claude Model</label>
+  <input class="inp" id="clModel" placeholder="claude-haiku-5-5">
   <label for="azKey">Azure Speech Key (KEY 1)</label>
   <input class="inp" id="azKey" type="password" autocomplete="off">
   <label for="azRegion">Azure Region</label>
   <input class="inp" id="azRegion" placeholder="southeastasia">
-  <label for="provider">สมองของครูกุย (AI)</label>
-  <select class="inp" id="provider"><option value="claude">Claude (Anthropic)</option><option value="gemini">Gemini (Google)</option></select>
-  <label for="clKey">Claude API Key</label>
-  <input class="inp" id="clKey" type="password" autocomplete="off" placeholder="sk-ant-...">
-  <label for="clModel">Claude Model</label>
-  <input class="inp" id="clModel" placeholder="claude-haiku-5-5">
   <label for="gemKey">Gemini API Key (ไม่บังคับ)</label>
   <input class="inp" id="gemKey" type="password" autocomplete="off">
   <label for="gemModel">Gemini Model</label>
   <input class="inp" id="gemModel" placeholder="gemini-flash-latest">
   <label for="level">ระดับภาษาอังกฤษ</label>
   <select class="inp" id="level"><option value="beginner">เริ่มต้น</option><option value="intermediate">พอสื่อสารได้</option><option value="advanced">ค่อนข้างดี</option></select>
-  <label for="voice">เสียงของ ครูกุย</label>
+  <label for="goalMin">เป้าหมายฝึกต่อวัน (นาที)</label>
+  <select class="inp" id="goalMin"><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option></select>
+  <label for="voice">เสียงของครูกุย</label>
   <select class="inp" id="voice">
-    <option value="en-US-JennyNeural">Jenny (อเมริกัน หญิง)</option>
     <option value="en-US-GuyNeural">Guy (อเมริกัน ชาย)</option>
+    <option value="en-US-JennyNeural">Jenny (อเมริกัน หญิง)</option>
     <option value="en-US-AriaNeural">Aria (อเมริกัน หญิง)</option>
-    <option value="en-GB-SoniaNeural">Sonia (อังกฤษ หญิง)</option>
     <option value="en-GB-RyanNeural">Ryan (อังกฤษ ชาย)</option>
+    <option value="en-GB-SoniaNeural">Sonia (อังกฤษ หญิง)</option>
   </select>
   <label for="rate">ความเร็วเสียงพูด: <span id="rateV"></span></label>
   <input id="rate" type="range" min="0.7" max="1.2" step="0.05" style="width:100%">
-  <div class="row" style="margin-top:16px;flex-wrap:wrap">
+  <label>ธีม</label>
+  <div class="seg" id="themeSeg"><button data-v="auto">อัตโนมัติ</button><button data-v="light">สว่าง</button><button data-v="dark">มืด</button></div>
+  <div class="row wrap" style="margin-top:18px">
     <button class="btn" id="saveSet">บันทึก</button>
-    <button class="btn g" id="testVoice">ทดสอบเสียง</button>
     <button class="btn g" id="testGem">ทดสอบ AI</button>
+    <button class="btn g" id="testVoice">ทดสอบเสียง</button>
   </div>
   <p class="mute" id="testOut"></p>
   <label>ข้อมูลในเครื่อง</label>
-  <button class="btn g" id="clearAll">ล้างประวัติและคลังทวนทั้งหมด</button>
+  <button class="btn g" id="clearAll">ล้างประวัติ สถิติ และคลังทวน</button>
 </section>
 </div>
 
-<!-- SHEETS -->
+<nav class="tabs" id="tabs"><div>
+  <button data-tab="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>หน้าหลัก</button>
+  <button data-tab="practiceTab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg>ฝึกพูด</button>
+  <button data-tab="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>คลังทวน</button>
+  <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M6 16l4-5 4 3 5-7"/></svg>พัฒนาการ</button>
+</div></nav>
+
 <div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
 <div class="toast" id="toast"></div>
 
@@ -208,199 +344,222 @@ a{color:var(--pri2)}
 const $=s=>document.querySelector(s);
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const DEF={provider:'claude',clKey:'',clModel:'claude-haiku-5-5',azKey:'',azRegion:'southeastasia',gemKey:'',gemModel:'gemini-flash-latest',level:'intermediate',voice:'en-US-JennyNeural',rate:0.95};
+const DEF={provider:'claude',clKey:'',clModel:'claude-haiku-5-5',azKey:'',azRegion:'southeastasia',gemKey:'',gemModel:'gemini-flash-latest',level:'intermediate',voice:'en-US-GuyNeural',rate:0.95,goalMin:10,theme:'auto'};
 let cfg=Object.assign({},DEF,LS.get('lumi_cfg',{}));
-let stats=LS.get('lumi_stats',{days:[],sessions:0});
+let stats=LS.get('lumi_stats',{days:{},sessions:0});
+if(Array.isArray(stats.days)){const o={};stats.days.forEach(d=>o[d]=1);stats.days=o}
 let review=LS.get('lumi_review',[]);
+let prof=LS.get('kk_profile',{snd:{},words:{},gram:{}});
+let hist=LS.get('kk_history',[]);
+const saveAll=()=>{LS.set('lumi_stats',stats);LS.set('kk_profile',prof);LS.set('kk_history',hist);LS.set('lumi_review',review)};
 
 const SCEN=[
- {t:'คุยเล่นทั่วไป',d:'ทำความรู้จักเพื่อนใหม่',role:'a friendly new acquaintance at a coffee shop who wants to get to know the learner',open:"Hi! I don't think we've met before. I'm Kru Kui. What do you do?"},
- {t:'ผู้เช่าต่างชาติ',d:'ตอบคำถามเรื่องห้องพัก',role:'a foreign tenant interested in renting an apartment room in Thailand; the learner is the building staff. Ask about rent, deposit, Wi-Fi, utilities, rules',open:"Hello, I saw your apartment online. Do you have any rooms available this month?"},
- {t:'โทรคุยกับช่าง',d:'แจ้งงานซ่อม ถามราคา',role:'a contractor/repair technician on the phone; the learner reports a problem and asks about price and schedule',open:"Hello, this is Mike from FixPro. How can I help you today?"},
- {t:'ประชุมงาน',d:'อัปเดตงาน เสนอความเห็น',role:'a colleague in a short work meeting asking for project updates and opinions',open:"Thanks for joining. Could you give us a quick update on your work this week?"},
- {t:'สัมภาษณ์งาน',d:'ตอบคำถามสัมภาษณ์',role:'a professional job interviewer for an office administration position',open:"Good morning. Thanks for coming in. Could you start by telling me a little about yourself?"},
- {t:'สั่งอาหาร/กาแฟ',d:'สั่ง เปลี่ยน ถามเมนู',role:'a barista or waiter at a cafe taking the order',open:"Hi there! What can I get for you today?"},
- {t:'เที่ยวต่างประเทศ',d:'เช็กอินโรงแรม ถามทาง',role:'a hotel receptionist abroad during check-in, then helping with directions',open:"Good evening, welcome to the Harbor Hotel. Do you have a reservation?"},
- {t:'คุยอิสระ',d:'ครูกุยชวนคุยเรื่องทั่วไป',role:'a curious friend who chats about daily life, hobbies, food and travel',open:"Hey! How was your day today?"}
+ {ic:'Hi',t:'คุยเล่นทั่วไป',d:'ทำความรู้จักเพื่อนใหม่',role:'a friendly new acquaintance at a coffee shop who wants to get to know the learner',open:"Hi! I don't think we've met before. I'm Kru Kui. What do you do?"},
+ {ic:'Rm',t:'ผู้เช่าต่างชาติ',d:'ตอบคำถามเรื่องห้องพัก',role:'a foreign tenant interested in renting an apartment room in Thailand; the learner is the building staff. Ask about rent, deposit, Wi-Fi, utilities and rules',open:"Hello, I saw your apartment online. Do you have any rooms available this month?"},
+ {ic:'Fx',t:'โทรคุยกับช่าง',d:'แจ้งงานซ่อม ถามราคา',role:'a contractor or repair technician on the phone; the learner reports a problem and asks about price and schedule',open:"Hello, this is Mike from FixPro. How can I help you today?"},
+ {ic:'Mt',t:'ประชุมงาน',d:'อัปเดตงาน เสนอความเห็น',role:'a colleague in a short work meeting asking for project updates and opinions',open:"Thanks for joining. Could you give us a quick update on your work this week?"},
+ {ic:'Jb',t:'สัมภาษณ์งาน',d:'ตอบคำถามสัมภาษณ์',role:'a professional job interviewer for an office administration position',open:"Good morning. Thanks for coming in. Could you start by telling me a little about yourself?"},
+ {ic:'Cf',t:'สั่งอาหาร/กาแฟ',d:'สั่ง เปลี่ยน ถามเมนู',role:'a barista or waiter at a cafe taking the order',open:"Hi there! What can I get for you today?"},
+ {ic:'Tr',t:'เที่ยวต่างประเทศ',d:'เช็กอินโรงแรม ถามทาง',role:'a hotel receptionist abroad during check-in, then helping with directions',open:"Good evening, welcome to the Harbor Hotel. Do you have a reservation?"},
+ {ic:'Ch',t:'คุยอิสระ',d:'ครูกุยชวนคุยเรื่องทั่วไป',role:'a curious friend who chats about daily life, hobbies, food and travel',open:"Hey! How was your day today?"}
 ];
-const LEVEL={beginner:'Beginner (A1-A2): use very simple words, short sentences, speak slowly and clearly',intermediate:'Intermediate (B1): everyday vocabulary, natural but clear sentences',advanced:'Upper-intermediate/advanced (B2-C1): natural idiomatic English, richer vocabulary'};
+const LEVEL={beginner:'Beginner (A1-A2): very simple words, short sentences',intermediate:'Intermediate (B1): everyday vocabulary, clear natural sentences',advanced:'Upper-intermediate/advanced (B2-C1): natural idiomatic English'};
+const GRAM_TH={'verb tense':'กาลของกริยา (tense)','article':'คำนำหน้านาม a/an/the','preposition':'คำบุพบท in/on/at','word choice':'การเลือกคำ','word order':'การเรียงคำ','plural':'พหูพจน์ (-s)','subject-verb agreement':'กริยาให้ตรงกับประธาน','missing word':'ลืมใส่คำ','pronoun':'คำสรรพนาม','question form':'การตั้งคำถาม','other':'อื่น ๆ'};
+const SND_TIP={'θ':'th ใน think แลบปลายลิ้นออกมาเล็กน้อย เป่าลม ไม่ใช่เสียง ท/ต','ð':'th ใน this แลบลิ้นแบบเดียวกับ θ แต่ให้มีเสียงสั่นในคอ','r':'ห่อปาก ม้วนลิ้นขึ้นเล็กน้อย ลิ้นไม่แตะเพดาน','l':'ปลายลิ้นแตะหลังฟันบน','v':'ฟันบนแตะริมฝีปากล่าง แล้วให้มีเสียงสั่น ไม่ใช่ ว','z':'เสียง ซ ที่มีเสียงสั่นเหมือนผึ้ง','ʃ':'sh ห่อปาก เป่าลม ชฺ','ʒ':'เสียงใน measure ห่อปากเหมือน sh แต่มีเสียงสั่น','tʃ':'ch ห่อปากเล็กน้อย','dʒ':'j ใน job ห่อปาก มีเสียงสั่น','s':'อย่าลืมเสียง ส ท้ายคำ','t':'ออกเสียงท้ายคำให้ชัด อย่ากลืน','d':'ออกเสียง d ท้ายคำเบา ๆ ให้ได้ยิน','k':'ปิดท้ายคำด้วยเสียง ค เบา ๆ','ŋ':'ng ท้ายคำ ไม่ต้องเติมเสียง ก','æ':'แอ อ้าปากกว้าง','ɪ':'อิ สั้น ๆ','i':'อี ยาว','ʊ':'อุ สั้น','u':'อู ยาว','ə':'เออ สั้นเบา ๆ','ɜr':'เออร์ ม้วนลิ้นเล็กน้อย','ɔ':'ออ'};
+const DRILL={'θ':['think','three','thank you','month'],'ð':['this','that','mother','weather'],'r':['room','rent','really','price'],'l':['light','late','bill','call'],'v':['very','have','service','video'],'z':['is','was','please','reason'],'ʃ':['she','shower','station','sure'],'s':['rents','costs','months','asks'],'t':['want','light','fixed','meet'],'d':['need','called','repaired','paid'],'tʃ':['check','change','kitchen'],'dʒ':['job','manager','change'],'æ':['bad','back','fan','cash'],'ŋ':['thing','morning','parking']};
 
-let S=null; // session
-let busy=false;
+let S=null,busy=false;
+const KRU=document.getElementById('kru').innerHTML;
+const kuiSvg=()=>'<svg class="kui" viewBox="0 0 200 200">'+KRU+'</svg>';
+document.querySelectorAll('svg.kui').forEach(x=>{x.setAttribute('viewBox','0 0 200 200');x.innerHTML=KRU});
 
 /* ---------- utils ---------- */
 const toast=(t,ms=2600)=>{const x=$('#toast');x.textContent=t;x.classList.add('on');clearTimeout(x._t);x._t=setTimeout(()=>x.classList.remove('on'),ms)};
-const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>dkey(new Date());
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
-function streak(){const set=new Set(stats.days);let n=0;const d=new Date();if(!set.has(today()))d.setDate(d.getDate()-1);for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(set.has(k)){n++;d.setDate(d.getDate()-1)}else break}return n}
-function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));window.scrollTo(0,0);if(id==='home')renderHome();if(id==='review')renderReview();if(id==='settings')fillSet()}
+function streak(){let n=0;const d=new Date();if(!stats.days[today()])d.setDate(d.getDate()-1);while(stats.days[dkey(d)]){n++;d.setDate(d.getDate()-1)}return n}
+function addMinutes(m){const k=today();stats.days[k]=(stats.days[k]||0)+m;saveAll()}
+function applyTheme(){if(cfg.theme==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=cfg.theme}
+applyTheme();
+const TABV=['home','practiceTab','review','progress'];
+function show(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===id));
+  $('#tabs').style.display=id==='chat'?'none':'';
+  $('#app').style.paddingBottom=id==='chat'?'0':'';
+  window.scrollTo(0,0);
+  ({home:renderHome,review:renderReview,progress:renderProgress,practiceTab:renderPracticeTab,settings:fillSet})[id]?.();
+}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
 function openSheet(build){const p=$('#panel');p.innerHTML='';build(p);$('#sheet').classList.add('on')}
-function closeSheet(){$('#sheet').classList.remove('on');if(rec)stopRec()}
+function closeSheet(){$('#sheet').classList.remove('on');if(rec){stopRec();}}
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
-const hasAz=()=>!!(cfg.azKey&&cfg.azRegion&&window.SpeechSDK);
+const hasAz=()=>!!(cfg.azKey&&cfg.azRegion&&window.SpeechSDK&&!/^sk-ant-/.test(cfg.azKey));
+const hasAI=()=>cfg.provider==='gemini'?!!cfg.gemKey:!!cfg.clKey;
+function sheetHead(p,title){const h=el('h4');h.append(el('span','',title));const x=el('button','btn g','ปิด');x.onclick=closeSheet;h.append(x);p.append(h)}
+function avState(s){$('#stage').classList.remove('speaking','listening','thinking');if(s)$('#stage').classList.add(s);$('#stageSt').textContent=({speaking:'ครูกุยกำลังพูด...',listening:'ครูกุยกำลังฟัง...',thinking:'ครูกุยกำลังคิด...'})[s]||'ถึงตาคุณพูดแล้ว กดไมค์ได้เลย'}
 
-/* ---------- audio unlock (iOS) ---------- */
+/* ---------- audio ---------- */
 let actx=null,curSrc=null;
 function unlock(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}}
-document.addEventListener('click',unlock,true);
-document.addEventListener('touchend',unlock,true);
-
-/* ---------- TTS ---------- */
+document.addEventListener('click',unlock,true);document.addEventListener('touchend',unlock,true);
 function stopSpeak(){try{curSrc&&curSrc.stop()}catch(e){}curSrc=null;try{speechSynthesis.cancel()}catch(e){}}
-function speak(text){
-  stopSpeak();
-  if(!hasAz())return speakBrowser(text);
+function speak(text,rate){
+  stopSpeak();rate=rate||cfg.rate;
+  if(!hasAz())return speakBrowser(text,rate);
   return new Promise(res=>{
     try{
       const sc=SpeechSDK.SpeechConfig.fromSubscription(cfg.azKey,cfg.azRegion);
       sc.speechSynthesisOutputFormat=SpeechSDK.SpeechSynthesisOutputFormat.Audio24Khz48KBitRateMonoMp3;
       const syn=new SpeechSDK.SpeechSynthesizer(sc,null);
-      const lang=cfg.voice.slice(0,5);
-      const pct=Math.round((cfg.rate-1)*100);
-      const ssml=`<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${lang}"><voice name="${cfg.voice}"><prosody rate="${pct>=0?'+':''}${pct}%">${esc(text)}</prosody></voice></speak>`;
+      const pct=Math.round((rate-1)*100);
+      const ssml=`<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${cfg.voice.slice(0,5)}"><voice name="${cfg.voice}"><prosody rate="${pct>=0?'+':''}${pct}%">${esc(text)}</prosody></voice></speak>`;
       syn.speakSsmlAsync(ssml,async r=>{
         syn.close();
-        if(r.reason!==SpeechSDK.ResultReason.SynthesizingAudioCompleted){toast('เสียง Azure ไม่ทำงาน ใช้เสียงเครื่องแทน');speakBrowser(text).then(res);return}
-        try{
-          unlock();
-          const buf=await actx.decodeAudioData(r.audioData.slice(0));
-          const src=actx.createBufferSource();src.buffer=buf;src.connect(actx.destination);src.onended=()=>res();curSrc=src;src.start();
-        }catch(e){speakBrowser(text).then(res)}
-      },err=>{syn.close();speakBrowser(text).then(res)});
-    }catch(e){speakBrowser(text).then(res)}
+        if(r.reason!==SpeechSDK.ResultReason.SynthesizingAudioCompleted){speakBrowser(text,rate).then(res);return}
+        try{unlock();const buf=await actx.decodeAudioData(r.audioData.slice(0));const src=actx.createBufferSource();src.buffer=buf;src.connect(actx.destination);src.onended=()=>res();curSrc=src;src.start()}
+        catch(e){speakBrowser(text,rate).then(res)}
+      },()=>{syn.close();speakBrowser(text,rate).then(res)});
+    }catch(e){speakBrowser(text,rate).then(res)}
   });
 }
-function speakBrowser(text){return new Promise(res=>{try{const u=new SpeechSynthesisUtterance(text);u.lang=cfg.voice.slice(0,5);u.rate=cfg.rate;u.onend=res;u.onerror=res;speechSynthesis.speak(u)}catch(e){res()}})}
+function speakBrowser(text,rate){return new Promise(res=>{try{const u=new SpeechSynthesisUtterance(text);u.lang=cfg.voice.slice(0,5);u.rate=rate||cfg.rate;u.onend=res;u.onerror=res;speechSynthesis.speak(u)}catch(e){res()}})}
 
-/* ---------- Gemini ---------- */
-const hasAI=()=>cfg.provider==='gemini'?!!cfg.gemKey:!!cfg.clKey;
+/* ---------- AI ---------- */
 function parseJSON(t){t=String(t).replace(/^\s*```(json)?/,'').replace(/```\s*$/,'').trim();try{return JSON.parse(t)}catch(e){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a)return JSON.parse(t.slice(a,b+1));throw new Error('AI ตอบกลับผิดรูปแบบ ลองใหม่อีกครั้ง')}}
-async function gem(prompt){
-  if(cfg.provider!=='gemini')return claudeAI(prompt);
-  if(!cfg.gemKey)throw new Error('ยังไม่ได้ใส่ Gemini Key ในหน้าตั้งค่า');
-  const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(cfg.gemModel||DEF.gemModel)+':generateContent';
-  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.gemKey},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.8}})});
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok){const m=j.error&&j.error.message||('HTTP '+r.status);throw new Error(r.status===429?'ใช้ Gemini ถี่เกินโควตาฟรี รอสักครู่แล้วลองใหม่':m)}
-  const t=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts||[]).map(p=>p.text||'').join('');
-  return parseJSON(t);
-}
-async function claudeAI(prompt){
+async function ai(prompt){
+  if(cfg.provider==='gemini'){
+    if(!cfg.gemKey)throw new Error('ยังไม่ได้ใส่ Gemini Key ในหน้าตั้งค่า');
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(cfg.gemModel||DEF.gemModel)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.gemKey},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.8}})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(r.status===429?'ใช้ถี่เกินโควตาฟรี รอสักครู่':(j.error&&j.error.message)||('HTTP '+r.status));
+    return parseJSON((j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join(''));
+  }
   if(!cfg.clKey)throw new Error('ยังไม่ได้ใส่ Claude API Key ในหน้าตั้งค่า');
-  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':cfg.clKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-    body:JSON.stringify({model:cfg.clModel||DEF.clModel,max_tokens:1200,system:'You always answer with a single valid JSON object only. No markdown, no code fences, no extra text.',messages:[{role:'user',content:prompt}]})});
+  let r;
+  try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':cfg.clKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:cfg.clModel||DEF.clModel,max_tokens:1200,system:'You always answer with a single valid JSON object only. No markdown, no code fences, no extra text.',messages:[{role:'user',content:prompt}]})})}
+  catch(e){throw new Error('เชื่อมต่อ Claude ไม่ได้ ตรวจอินเทอร์เน็ต')}
   const j=await r.json().catch(()=>({}));
-  if(!r.ok){const m=j.error&&j.error.message||('HTTP '+r.status);throw new Error(r.status===401?'Claude API Key ไม่ถูกต้อง':r.status===429?'ใช้ถี่เกินไป รอสักครู่แล้วลองใหม่':/credit|balance/i.test(m)?'เครดิต Claude API หมด เติมได้ที่ platform.claude.com':m)}
+  if(!r.ok){const m=(j.error&&j.error.message)||('HTTP '+r.status);throw new Error(r.status===401?'Claude API Key ไม่ถูกต้อง':r.status===429?'ใช้ถี่เกินไป รอสักครู่':/credit|balance/i.test(m)?'เครดิต Claude API หมด เติมได้ที่ platform.claude.com':r.status===404?'ไม่พบรุ่น '+cfg.clModel+' ลองตรวจชื่อ Model':m)}
   return parseJSON((j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join(''));
 }
 
-/* ---------- Azure recognition + pronunciation ---------- */
+/* ---------- learner profile ---------- */
+function track(words){
+  (words||[]).forEach(w=>{
+    const pa=w.PronunciationAssessment||{};if(pa.AccuracyScore==null)return;
+    const k=String(w.Word||'').toLowerCase();if(!k)return;
+    const ww=prof.words[k]||(prof.words[k]={n:0,bad:0,last:0});ww.n++;ww.last=Math.round(pa.AccuracyScore);if(pa.AccuracyScore<70)ww.bad++;
+    (w.Phonemes||[]).forEach(f=>{const s=f.PronunciationAssessment&&f.PronunciationAssessment.AccuracyScore;if(s==null||!f.Phoneme)return;const p=prof.snd[f.Phoneme]||(prof.snd[f.Phoneme]={n:0,bad:0,sum:0,ex:''});p.n++;p.sum+=s;if(s<60){p.bad++;p.ex=k}});
+  });
+  saveAll();
+}
+function weakSounds(){return Object.entries(prof.snd).filter(([k,v])=>v.n>=4&&v.bad>0).map(([k,v])=>({ph:k,rate:v.bad/v.n,avg:Math.round(v.sum/v.n),n:v.n,ex:v.ex})).sort((a,b)=>b.rate-a.rate).slice(0,6)}
+function weakGram(){return Object.entries(prof.gram).map(([k,v])=>({tag:k,n:v.n,ex:v.ex})).sort((a,b)=>b.n-a.n).slice(0,5)}
+function weakText(){const s=weakSounds().slice(0,3).map(x=>'/'+x.ph+'/');const g=weakGram().slice(0,3).map(x=>x.tag);if(!s.length&&!g.length)return 'none known yet';return (g.length?'grammar: '+g.join(', ')+'. ':'')+(s.length?'pronunciation sounds: '+s.join(', '):'')}
+
+/* ---------- recognition ---------- */
 let rec=null,buf=null,liveCb=null;
 async function startRec(ref,onLive){
   if(!window.SpeechSDK)throw new Error('โหลดระบบเสียง Azure ไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วรีเฟรช');
   if(!cfg.azKey)throw new Error('ยังไม่ได้ใส่ Azure Key ในหน้าตั้งค่า');
-  const sc=SpeechSDK.SpeechConfig.fromSubscription(cfg.azKey,cfg.azRegion);
-  sc.speechRecognitionLanguage='en-US';
-  const ac=SpeechSDK.AudioConfig.fromDefaultMicrophoneInput();
-  const r=new SpeechSDK.SpeechRecognizer(sc,ac);
+  if(/^sk-ant-/.test(cfg.azKey))throw new Error('ช่อง Azure Key มี Claude Key อยู่ ตรวจหน้าตั้งค่าครับ');
+  const sc=SpeechSDK.SpeechConfig.fromSubscription(cfg.azKey,cfg.azRegion);sc.speechRecognitionLanguage='en-US';
+  const r=new SpeechSDK.SpeechRecognizer(sc,SpeechSDK.AudioConfig.fromDefaultMicrophoneInput());
   const pc=new SpeechSDK.PronunciationAssessmentConfig(ref||'',SpeechSDK.PronunciationAssessmentGradingSystem.HundredMark,SpeechSDK.PronunciationAssessmentGranularity.Phoneme,!!ref);
-  try{pc.phonemeAlphabet='IPA'}catch(e){}
-  try{pc.enableProsodyAssessment=true}catch(e){}
+  try{pc.phonemeAlphabet='IPA'}catch(e){}try{pc.enableProsodyAssessment=true}catch(e){}
   pc.applyTo(r);
   buf={texts:[],words:[],scores:[],err:null};liveCb=onLive;
   r.recognizing=(s,e)=>{liveCb&&liveCb(buf.texts.concat(e.result.text).join(' '))};
-  r.recognized=(s,e)=>{
-    if(e.result.reason!==SpeechSDK.ResultReason.RecognizedSpeech||!e.result.text)return;
-    buf.texts.push(e.result.text);liveCb&&liveCb(buf.texts.join(' '));
-    try{const js=JSON.parse(e.result.properties.getProperty(SpeechSDK.PropertyId.SpeechServiceResponse_JsonResult)||'{}');const nb=js.NBest&&js.NBest[0];if(nb){buf.words.push(...(nb.Words||[]));if(nb.PronunciationAssessment)buf.scores.push(nb.PronunciationAssessment)}}catch(err){}
-  };
+  r.recognized=(s,e)=>{if(e.result.reason!==SpeechSDK.ResultReason.RecognizedSpeech||!e.result.text)return;buf.texts.push(e.result.text);liveCb&&liveCb(buf.texts.join(' '));
+    try{const js=JSON.parse(e.result.properties.getProperty(SpeechSDK.PropertyId.SpeechServiceResponse_JsonResult)||'{}');const nb=js.NBest&&js.NBest[0];if(nb){buf.words.push(...(nb.Words||[]));if(nb.PronunciationAssessment)buf.scores.push(nb.PronunciationAssessment)}}catch(err){}};
   r.canceled=(s,e)=>{if(e.reason===SpeechSDK.CancellationReason.Error){buf.err=e.errorDetails;toast('Azure: '+(/1006|401|auth/i.test(e.errorDetails)?'Key หรือ Region ไม่ถูกต้อง':e.errorDetails),4000)}};
   rec=r;
   await new Promise((res,rej)=>r.startContinuousRecognitionAsync(res,e=>rej(new Error(String(e)))));
 }
 async function stopRec(){
   const r=rec;if(!r)return null;rec=null;
-  await new Promise(res=>r.stopContinuousRecognitionAsync(res,res));
-  await new Promise(res=>setTimeout(res,350));
-  try{r.close()}catch(e){}
+  await new Promise(res=>r.stopContinuousRecognitionAsync(res,res));await new Promise(res=>setTimeout(res,350));try{r.close()}catch(e){}
   const b=buf;const avg=k=>{const v=b.scores.map(s=>s[k]).filter(x=>typeof x==='number');return v.length?Math.round(v.reduce((a,c)=>a+c,0)/v.length):null};
   return {text:b.texts.join(' ').trim(),words:b.words,acc:avg('AccuracyScore'),flu:avg('FluencyScore'),pros:avg('ProsodyScore'),comp:avg('CompletenessScore'),pron:avg('PronScore'),err:b.err};
 }
 function wordCls(w){const pa=w.PronunciationAssessment||{};if(pa.ErrorType==='Omission')return 'om';if(pa.ErrorType==='Mispronunciation')return 'bad';const a=pa.AccuracyScore;if(a==null)return '';return a>=80?'good':a>=60?'mid':'bad'}
-function renderWords(box,words,fallback){
-  if(!words||!words.length){box.textContent=fallback||'';return}
-  words.forEach((w,i)=>{if(w.PronunciationAssessment&&w.PronunciationAssessment.ErrorType==='Insertion')return;const s=el('span','w '+wordCls(w),w.Word);s.onclick=()=>wordSheet(w);box.append(s);box.append(document.createTextNode(' '))});
-}
-function wordSheet(w){
-  openSheet(p=>{
-    const pa=w.PronunciationAssessment||{};
-    const h=el('h4');h.append(el('span','',w.Word));const x=el('button','btn g','ปิด');x.onclick=closeSheet;h.append(x);p.append(h);
-    p.append(el('div','big',(pa.AccuracyScore!=null?Math.round(pa.AccuracyScore):'-')+''));
-    p.append(el('p','mute',pa.ErrorType==='Omission'?'คำนี้ไม่ได้พูด (ตกหล่น)':pa.ErrorType==='Mispronunciation'?'คำนี้ออกเสียงผิด ลองดูหน่วยเสียงสีแดงด้านล่าง':'คะแนนความถูกต้องของคำนี้ (เต็ม 100)'));
-    if(w.Phonemes&&w.Phonemes.length){p.append(el('div','mute','หน่วยเสียง (แตะดูว่าเสียงไหนเพี้ยน)'));const ph=el('div','ph');w.Phonemes.forEach(f=>{const sc=f.PronunciationAssessment&&f.PronunciationAssessment.AccuracyScore;const s=el('span');s.append(document.createTextNode('/'+f.Phoneme+'/'));const b=el('b','',sc!=null?Math.round(sc)+'':'-');b.style.color=sc>=80?'var(--good)':sc>=60?'var(--mid)':'var(--bad)';s.append(b);ph.append(s)});p.append(ph)}
-    const row=el('div','row');const l=el('button','btn','ฟังเสียงที่ถูก');l.onclick=()=>speak(w.Word);const t=el('button','btn a','ฝึกคำนี้');t.onclick=()=>practice(w.Word);row.append(l,t);p.append(row);
-  });
-}
+function renderWords(box,words,fallback){if(!words||!words.length){box.textContent=fallback||'';return}words.forEach(w=>{if(w.PronunciationAssessment&&w.PronunciationAssessment.ErrorType==='Insertion')return;const s=el('span','w '+wordCls(w),w.Word);s.onclick=()=>wordSheet(w);box.append(s,document.createTextNode(' '))})}
+function scoreColor(v){return v>=80?'var(--good)':v>=60?'var(--mid)':'var(--bad)'}
+function wordSheet(w){openSheet(p=>{
+  const pa=w.PronunciationAssessment||{};sheetHead(p,w.Word);
+  const big=el('div','big',pa.AccuracyScore!=null?Math.round(pa.AccuracyScore)+'':'-');big.style.color=scoreColor(pa.AccuracyScore);p.append(big);
+  p.append(el('p','mute',pa.ErrorType==='Omission'?'คำนี้ไม่ได้พูด (ตกหล่น)':pa.ErrorType==='Mispronunciation'?'คำนี้ออกเสียงผิด ดูหน่วยเสียงสีแดงด้านล่าง':'คะแนนความถูกต้องของคำนี้ (เต็ม 100)'));
+  if(w.Phonemes&&w.Phonemes.length){const ph=el('div','ph');const tips=[];w.Phonemes.forEach(f=>{const sc=f.PronunciationAssessment&&f.PronunciationAssessment.AccuracyScore;const s=el('span');s.append(document.createTextNode('/'+f.Phoneme+'/'));const b=el('b','',sc!=null?Math.round(sc)+'':'-');b.style.color=scoreColor(sc);s.append(b);ph.append(s);if(sc<60&&SND_TIP[f.Phoneme])tips.push('/'+f.Phoneme+'/ '+SND_TIP[f.Phoneme])});p.append(ph);tips.forEach(t=>p.append(el('p','mute',t)))}
+  const row=el('div','row');const l=el('button','btn g','ฟังเสียงที่ถูก');l.onclick=()=>speak(w.Word,0.8);const t=el('button','btn a','ฝึกคำนี้');t.onclick=()=>practice(w.Word);row.append(l,t);p.append(row);
+})}
 
 /* ---------- HOME ---------- */
+function lastPron(){for(let i=hist.length-1;i>=0;i--)if(hist[i].pron!=null)return hist[i].pron;return null}
 function renderHome(){
-  $('#setupBanner').hidden=!!(cfg.azKey&&hasAI());
-  $('#stStreak').textContent=streak();$('#stSess').textContent=stats.sessions||0;$('#stRev').textContent=review.length;
-  const g=$('#scGrid');g.innerHTML='';
-  SCEN.forEach((s,i)=>{const b=el('button','sc');b.append(el('b','',s.t),el('i','',s.d));b.onclick=()=>startSession(s);g.append(b)});
+  $('#setupBanner').hidden=!!(hasAz()&&hasAI());
+  const h=new Date().getHours();$('#heroT').textContent=(h<12?'อรุณสวัสดิ์ครับ':h<17?'สวัสดีตอนบ่ายครับ':'สวัสดีตอนเย็นครับ')+' พร้อมฝึกพูดไหม';
+  const done=Math.round(stats.days[today()]||0),goal=+cfg.goalMin||10;
+  $('#ringFg').setAttribute('stroke-dashoffset',226-226*Math.min(1,done/goal));$('#ringT').textContent=done+'/'+goal;
+  $('#kStreak').textContent=streak();$('#kSess').textContent=stats.sessions||0;const lp=lastPron();$('#kPron').textContent=lp!=null?lp:'-';
+  const ft=$('#focusTags');ft.innerHTML='';const ws=weakSounds().slice(0,3),wg=weakGram().slice(0,3);
+  if(!ws.length&&!wg.length)ft.append(el('span','mute','ฝึกคุยสัก 2-3 ครั้ง ครูกุยจะเริ่มจับจุดที่ควรฝึกให้ครับ'));
+  ws.forEach(x=>ft.append(el('span','tag bad','เสียง /'+x.ph+'/')));wg.forEach(x=>ft.append(el('span','tag',GRAM_TH[x.tag]||x.tag)));
+  const g=$('#scGrid');g.innerHTML='';SCEN.forEach(s=>{const b=el('button','sc');b.append(el('span','ic',s.ic),el('b','',s.t),el('i','',s.d));b.onclick=()=>startSession(s);g.append(b)});
 }
-$('#customGo').onclick=()=>{const t=$('#customTopic').value.trim();if(!t)return toast('พิมพ์หัวข้อก่อนครับ');startSession({t:t,d:'',role:'a friendly conversation partner talking about this topic (the learner described it, maybe in Thai): '+t,open:null})};
+$('#customGo').onclick=()=>{const t=$('#customTopic').value.trim();if(!t)return toast('พิมพ์หัวข้อก่อนครับ');startSession({t:t,d:'',role:'a friendly conversation partner talking about this topic (described by the learner, maybe in Thai): '+t,open:null})};
+$('#goSet').onclick=()=>show('settings');$('#setBack').onclick=()=>show('home');
 
 /* ---------- CHAT ---------- */
 async function startSession(sc){
-  if(!hasAI()){toast('ใส่ API Key ของ AI ในหน้าตั้งค่าก่อนครับ');return show('settings')}
-  S={sc:sc,msgs:[],start:Date.now(),prons:[]};
-  $('#chatTitle').textContent=sc.t;$('#msgs').innerHTML='';$('#live').textContent='';
+  if(!hasAI()){toast('ใส่ Claude API Key ในหน้าตั้งค่าก่อนครับ');return show('settings')}
+  S={sc:sc,msgs:[],start:Date.now(),prons:[],fixes:[]};
+  $('#chatTitle').textContent=sc.t;$('#msgs').innerHTML='';$('#live').textContent='';$('#stageCap').textContent='';
   show('chat');
   let open=sc.open;
-  if(!open){typing(true);try{const j=await gem(`You are Kru Kui (Teacher Kui), an English speaking coach. Start a conversation as ${sc.role}. Learner level: ${LEVEL[cfg.level]}. Return JSON {"reply":"one or two short opening sentences ending with a question"}`);open=j.reply}catch(e){open="Hi! Let's talk. What would you like to tell me about it?";toast(e.message,4000)}typing(false)}
+  if(!open){avState('thinking');try{const j=await ai(`You are Kru Kui (Teacher Kui), an English speaking coach. Start a conversation as ${sc.role}. Learner level: ${LEVEL[cfg.level]}. Return JSON {"reply":"one or two short opening sentences ending with a question"}`);open=j.reply}catch(e){open="Hi! Let's talk. What would you like to tell me about it?";toast(e.message,4000)}}
   addAI(open);
 }
-function typing(on){let t=$('#typing');if(on&&!t){t=el('div','typing','ครูกุยกำลังพิมพ์...');t.id='typing';$('#msgs').append(t);scrollDown()}if(!on&&t)t.remove()}
-const scrollDown=()=>{const m=$('#msgs');requestAnimationFrame(()=>{m.scrollTop=m.scrollHeight;window.scrollTo(0,document.body.scrollHeight)})};
-function addAI(text,auto=true){
-  S.msgs.push({role:'ai',text:text});
+const scrollDown=()=>requestAnimationFrame(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}));
+let lastAI='';
+async function addAI(text){
+  S.msgs.push({role:'ai',text:text});lastAI=text;$('#stageCap').textContent=text;
   const m=el('div','m ai');m.append(el('div','en',text));const th=el('div','th');th.hidden=true;m.append(th);
-  const tl=el('div','tools');const a=el('button','chip','ฟังอีกครั้ง');a.onclick=()=>speak(text);
-  const b=el('button','chip','แปลไทย');b.onclick=async()=>{if(th.textContent){th.hidden=!th.hidden;return}b.disabled=true;try{const j=await gem(`Translate to natural Thai. Return JSON {"th":""}. Text: ${JSON.stringify(text)}`);th.textContent=j.th;th.hidden=false}catch(e){toast(e.message)}b.disabled=false};
+  const tl=el('div','tools');const a=el('button','chip','ฟังอีกครั้ง');a.onclick=()=>say(text);
+  const b=el('button','chip','แปลไทย');b.onclick=async()=>{if(th.textContent){th.hidden=!th.hidden;return}b.disabled=true;try{const j=await ai(`Translate to natural Thai. Return JSON {"th":""}. Text: ${JSON.stringify(text)}`);th.textContent=j.th;th.hidden=false}catch(e){toast(e.message)}b.disabled=false};
   const c=el('button','chip','ตอบยังไงดี');c.onclick=()=>suggest(text);
   tl.append(a,b,c);m.append(tl);$('#msgs').append(m);scrollDown();
-  if(auto)speak(text);
+  await say(text);
 }
+async function say(text){avState('speaking');await speak(text);avState(rec?'listening':'')}
 function addMe(res){
   const m=el('div','m me');const en=el('div','en');renderWords(en,res.words,res.text);m.append(en);
   if(res.acc!=null){const sc=el('div','scores');[['ออกเสียง',res.acc],['คล่อง',res.flu],['จังหวะ',res.pros]].forEach(([k,v])=>{if(v!=null)sc.append(el('span','sco',k+' '+v))});m.append(sc)}
-  const fx=el('div','fix');fx.append(el('span','mute','กำลังตรวจประโยค...'));m.append(fx);
-  $('#msgs').append(m);scrollDown();return fx;
+  const fx=el('div','fix');fx.append(el('span','mute','กำลังตรวจประโยค...'));m.append(fx);$('#msgs').append(m);scrollDown();return fx;
 }
-function transcript(){return S.msgs.map(x=>(x.role==='ai'?'Coach: ':'Learner: ')+x.text).join('\n')}
+const transcript=()=>S.msgs.map(x=>(x.role==='ai'?'Coach: ':'Learner: ')+x.text).join('\n');
 async function handleTurn(res){
-  if(!res||!res.text){toast('ไม่ได้ยินเสียงครับ ลองพูดใหม่อีกครั้ง');return}
-  if(res.acc!=null)S.prons.push(res);
-  const fx=addMe(res);
-  const hist=transcript();
-  S.msgs.push({role:'me',text:res.text});
-  busy=true;typing(true);
+  if(!res||!res.text){toast('ไม่ได้ยินเสียงครับ ลองพูดใหม่');avState('');return}
+  if(res.acc!=null){S.prons.push(res);track(res.words)}
+  const fx=addMe(res);const histTxt=transcript();S.msgs.push({role:'me',text:res.text});
+  busy=true;avState('thinking');
   try{
-    const j=await gem(`You are Kru Kui (Teacher Kui), a warm, encouraging English speaking coach for a Thai adult learner.
+    const j=await ai(`You are Kru Kui (Teacher Kui), a warm, encouraging English speaking coach for a Thai adult learner.
 Role-play: you are ${S.sc.role}.
 Learner level: ${LEVEL[cfg.level]}.
+Learner's known weak points: ${weakText()}. When natural, steer the conversation so the learner gets chances to practise them (do not mention this).
 Conversation so far:
-${hist}
-The learner just said (from speech recognition; ignore punctuation/capitalization and tiny recognition glitches): ${JSON.stringify(res.text)}
+${histTxt}
+The learner just said (from speech recognition; ignore punctuation, capitalization and tiny recognition glitches): ${JSON.stringify(res.text)}
 Tasks:
-1) Check ONLY the learner's last sentence for grammar, word choice and naturalness. If it is fine, ok=true. If not, give "corrected" (minimal fix) and "natural" (how a native speaker would say it), and "explain_th": a short, friendly Thai explanation (1-2 sentences, polite male tone ending with ครับ).
-2) Reply in character with 1-3 short sentences that fit the level, then ask a follow-up question to keep the learner talking.
-Return JSON exactly: {"reply":"","correction":{"ok":true,"corrected":"","natural":"","explain_th":""}}`);
-    typing(false);fx.innerHTML='';
-    const c=j.correction||{ok:true};
+1) Check ONLY the learner's last sentence for grammar, word choice and naturalness. If fine, ok=true. If not: "corrected" (minimal fix), "natural" (how a native speaker would say it), "explain_th" (short friendly Thai explanation, 1-2 sentences, polite male tone ending with ครับ), and "tag": one of verb tense, article, preposition, word choice, word order, plural, subject-verb agreement, missing word, pronoun, question form, other.
+2) Reply in character with 1-3 short sentences fitting the level, then ask a follow-up question.
+Return JSON exactly: {"reply":"","correction":{"ok":true,"corrected":"","natural":"","explain_th":"","tag":""}}`);
+    fx.innerHTML='';const c=j.correction||{ok:true};
     if(c.ok||!c.corrected){fx.append(el('span','ok','ประโยคนี้ถูกต้องแล้วครับ'))}
     else{
+      const tag=GRAM_TH[c.tag]?c.tag:'other';const g=prof.gram[tag]||(prof.gram[tag]={n:0,ex:''});g.n++;g.ex=c.corrected;saveAll();
       fx.append(el('div','lbl','ควรพูดว่า'),el('div','',c.corrected));
       if(c.natural&&c.natural!==c.corrected)fx.append(el('div','lbl','แบบเจ้าของภาษา'),el('div','',c.natural));
       if(c.explain_th)fx.append(el('div','mute',c.explain_th));
@@ -408,11 +567,10 @@ Return JSON exactly: {"reply":"","correction":{"ok":true,"corrected":"","natural
       const a=el('button','chip','ฟัง');a.onclick=()=>speak(best);
       const b=el('button','chip','ฝึกพูดประโยคนี้');b.onclick=()=>practice(best);
       const d=el('button','chip','เก็บไว้ทวน');d.onclick=()=>{addReview(res.text,best,c.explain_th);d.textContent='เก็บแล้ว';d.disabled=true};
-      tl.append(a,b,d);fx.append(tl);
-      S.msgs[S.msgs.length-1].fix=best;
+      tl.append(a,b,d);fx.append(tl);S.fixes.push({wrong:res.text,right:best});
     }
-    addAI(j.reply||'Sorry, could you say that again?');
-  }catch(e){typing(false);fx.innerHTML='';fx.append(el('span','mute','ตรวจไม่สำเร็จ: '+e.message))}
+    busy=false;await addAI(j.reply||'Sorry, could you say that again?');
+  }catch(e){fx.innerHTML='';fx.append(el('span','mute','ตรวจไม่สำเร็จ: '+e.message));avState('')}
   busy=false;
 }
 $('#micBtn').onclick=async()=>{
@@ -420,118 +578,188 @@ $('#micBtn').onclick=async()=>{
   if(rec){b.classList.remove('rec');$('#live').textContent='กำลังประมวลผล...';const r=await stopRec();$('#live').textContent='';handleTurn(r);return}
   if(busy)return toast('รอครูกุยตอบก่อนครับ');
   stopSpeak();
-  try{await startRec('',t=>$('#live').textContent=t);b.classList.add('rec');$('#live').textContent='กำลังฟัง... พูดจบแล้วกดไมค์อีกครั้ง'}
+  try{await startRec('',t=>$('#live').textContent=t);b.classList.add('rec');avState('listening');$('#live').textContent='พูดได้เลย พูดจบแล้วกดไมค์อีกครั้ง'}
   catch(e){rec=null;toast(e.message,4000)}
 };
+$('#voiceBtn').onclick=()=>{const on=$('#chat').classList.toggle('voice');$('#voiceTools').hidden=!on;$('#voiceBtn').classList.toggle('on',on);if(!on)$('#chat').classList.remove('hidecap')};
+$('#capToggle').onclick=()=>{const h=$('#chat').classList.toggle('hidecap');$('#capToggle').textContent=h?'แสดงข้อความ':'ซ่อนข้อความ (ฝึกฟัง)'};
+$('#replayBtn').onclick=()=>lastAI&&say(lastAI);
+$('#stageCap').onclick=()=>$('#chat').classList.remove('hidecap');
 $('#typeBtn').onclick=()=>openSheet(p=>{
-  const h=el('h4');h.append(el('span','','พิมพ์ภาษาอังกฤษ'));p.append(h);
-  const t=el('textarea','inp');t.placeholder='Type your answer in English';p.append(t);
-  p.append(el('p','mute','พิมพ์จะไม่ได้ตรวจการออกเสียง แต่ยังตรวจไวยากรณ์ให้ครับ'));
-  const r=el('div','row');const s=el('button','btn','ส่ง');s.onclick=()=>{const v=t.value.trim();if(!v)return;closeSheet();handleTurn({text:v,words:[]})};const c=el('button','btn g','ยกเลิก');c.onclick=closeSheet;r.append(s,c);p.append(r);setTimeout(()=>t.focus(),50);
+  sheetHead(p,'พิมพ์ภาษาอังกฤษ');const t=el('textarea','inp');t.placeholder='Type your answer in English';p.append(t);
+  p.append(el('p','mute','พิมพ์จะตรวจแค่ไวยากรณ์ ไม่ได้ตรวจการออกเสียงครับ'));
+  const s=el('button','btn w','ส่ง');s.onclick=()=>{const v=t.value.trim();if(!v)return;closeSheet();handleTurn({text:v,words:[]})};p.append(s);setTimeout(()=>t.focus(),50);
 });
 $('#helpBtn').onclick=()=>openSheet(p=>{
-  const h=el('h4');h.append(el('span','','พูดไม่ออก? บอกเป็นภาษาไทยได้เลย'));p.append(h);
-  const t=el('textarea','inp');t.placeholder='เช่น ห้องนี้รวมค่าน้ำแล้ว แต่ค่าไฟจ่ายตามมิเตอร์';p.append(t);
-  const out=el('div');const r=el('div','row');r.style.marginTop='10px';
-  const s=el('button','btn','แปลงเป็นอังกฤษ');
+  sheetHead(p,'พูดไม่ออก? บอกเป็นภาษาไทย');const t=el('textarea','inp');t.placeholder='เช่น ห้องนี้รวมค่าน้ำแล้ว แต่ค่าไฟจ่ายตามมิเตอร์';p.append(t);
+  const out=el('div');const s=el('button','btn w','แปลงเป็นอังกฤษ');s.style.marginTop='8px';
   s.onclick=async()=>{const v=t.value.trim();if(!v)return;s.disabled=true;out.innerHTML='';out.append(el('p','mute','กำลังคิด...'));
-    try{const last=S&&S.msgs.filter(m=>m.role==='ai').slice(-1)[0];const j=await gem(`A Thai learner (level: ${LEVEL[cfg.level]}) wants to say this in English${last?` as a reply to: ${JSON.stringify(last.text)}`:''}. Thai: ${JSON.stringify(v)}. Give one natural spoken English sentence suited to the level and a short Thai tip (polite, ending with ครับ) about a key word or pattern. Return JSON {"english":"","tip_th":""}`);
-      out.innerHTML='';out.append(el('div','target',j.english),el('p','mute',j.tip_th||''));const rr=el('div','row');const a=el('button','btn g','ฟัง');a.onclick=()=>speak(j.english);const b=el('button','btn a','ลองพูดตาม');b.onclick=()=>practice(j.english,true);rr.append(a,b);out.append(rr)}
+    try{const j=await ai(`A Thai learner (level: ${LEVEL[cfg.level]}) wants to say this in English${lastAI?` as a reply to: ${JSON.stringify(lastAI)}`:''}. Thai: ${JSON.stringify(v)}. Give one natural spoken English sentence suited to the level and a short Thai tip (polite, ending with ครับ) about a key word or pattern. Return JSON {"english":"","tip_th":""}`);
+      out.innerHTML='';out.append(el('div','target',j.english),el('p','mute',j.tip_th||''));const rr=el('div','row');const a=el('button','btn g','ฟัง');a.onclick=()=>speak(j.english);const b=el('button','btn a','ลองพูดตาม');b.onclick=()=>practice(j.english,{send:true});rr.append(a,b);out.append(rr)}
     catch(e){out.innerHTML='';out.append(el('p','mute',e.message))}s.disabled=false};
-  const c=el('button','btn g','ปิด');c.onclick=closeSheet;r.append(s,c);p.append(r,out);setTimeout(()=>t.focus(),50);
+  p.append(s,out);setTimeout(()=>t.focus(),50);
 });
-async function suggest(aiText){
-  openSheet(async p=>{
-    const h=el('h4');h.append(el('span','','ตัวอย่างคำตอบ'));const x=el('button','btn g','ปิด');x.onclick=closeSheet;h.append(x);p.append(h);
-    const box=el('div');box.append(el('p','mute','กำลังคิด...'));p.append(box);
-    try{const j=await gem(`Give 2 short example answers a learner (level: ${LEVEL[cfg.level]}) could say in reply to: ${JSON.stringify(aiText)}. Context role: ${S.sc.role}. Return JSON {"items":[{"en":"","th":""}]}`);
-      box.innerHTML='';(j.items||[]).forEach(it=>{const c=el('div','card');c.append(el('div','',it.en),el('div','mute',it.th||''));const r=el('div','tools');const a=el('button','chip','ฟัง');a.onclick=()=>speak(it.en);const b=el('button','chip','ลองพูดตาม');b.onclick=()=>practice(it.en,true);r.append(a,b);c.append(r);box.append(c)})}
-    catch(e){box.innerHTML='';box.append(el('p','mute',e.message))}
-  });
-}
+function suggest(aiText){openSheet(async p=>{
+  sheetHead(p,'ตัวอย่างคำตอบ');const box=el('div');box.append(el('p','mute','กำลังคิด...'));p.append(box);
+  try{const j=await ai(`Give 2 short example answers a learner (level: ${LEVEL[cfg.level]}) could say in reply to: ${JSON.stringify(aiText)}. Context role: ${S.sc.role}. Return JSON {"items":[{"en":"","th":""}]}`);
+    box.innerHTML='';(j.items||[]).forEach(it=>{const c=el('div','card');c.style.marginBottom='8px';c.append(el('div','',it.en),el('div','mute',it.th||''));const r=el('div','tools');const a=el('button','chip','ฟัง');a.onclick=()=>speak(it.en);const b=el('button','chip','ลองพูดตาม');b.onclick=()=>practice(it.en,{send:true});r.append(a,b);c.append(r);box.append(c)})}
+  catch(e){box.innerHTML='';box.append(el('p','mute',e.message))}
+})}
 
-/* ---------- PRACTICE (scripted pronunciation) ---------- */
-function practice(target,canSend){
-  openSheet(p=>{
-    const h=el('h4');h.append(el('span','','ฝึกพูดตาม'));const x=el('button','btn g','ปิด');x.onclick=closeSheet;h.append(x);p.append(h);
-    p.append(el('div','target',target));
-    const res=el('div');
-    const r=el('div','row');r.style.flexWrap='wrap';
-    const l=el('button','btn g','ฟังตัวอย่าง');l.onclick=()=>speak(target);
-    const slow=el('button','btn g','ฟังช้า');slow.onclick=()=>{const o=cfg.rate;cfg.rate=0.75;speak(target).then(()=>cfg.rate=o);setTimeout(()=>cfg.rate=o,400)};
-    const m=el('button','btn a','กดแล้วพูด');let last=null;
-    m.onclick=async()=>{
-      if(rec){m.textContent='กำลังตรวจ...';m.disabled=true;const out=await stopRec();m.disabled=false;m.textContent='พูดอีกครั้ง';showRes(out);return}
-      stopSpeak();res.innerHTML='';
-      try{await startRec(target,t=>{res.textContent=t});m.textContent='พูดจบแล้ว กดตรวจ'}catch(e){rec=null;toast(e.message,4000)}
-    };
-    function showRes(out){
-      res.innerHTML='';last=out;
-      if(!out||!out.text){res.append(el('p','mute','ไม่ได้ยินเสียงครับ ลองใหม่อีกครั้ง'));return}
-      const sc=out.pron!=null?out.pron:out.acc;
-      const big=el('div','big',sc!=null?sc+'':'-');big.style.color=sc>=80?'var(--good)':sc>=60?'var(--mid)':'var(--bad)';res.append(big);
-      res.append(el('p','mute',sc>=80?'ผ่านครับ เยี่ยมมาก':sc>=60?'ใกล้แล้วครับ แตะคำสีเหลือง/แดงเพื่อดูจุดที่ต้องแก้':'ลองฟังตัวอย่างแล้วพูดใหม่อีกครั้งครับ'));
-      const ws=el('div','target');renderWords(ws,out.words,out.text);res.append(ws);
-      const bars=[['ความถูกต้อง',out.acc],['ความคล่อง',out.flu],['ครบถ้วน',out.comp],['จังหวะ/น้ำเสียง',out.pros]];
-      bars.forEach(([k,v])=>{if(v==null)return;res.append(el('div','mute',k+' '+v));const b=el('div','bar');const i=el('i');i.style.width=v+'%';b.append(i);res.append(b)});
-      if(canSend&&S&&document.querySelector('#chat.on')){const s=el('button','btn','ส่งเป็นคำตอบในบทสนทนา');s.onclick=()=>{closeSheet();handleTurn(out)};res.append(s)}
+/* ---------- practice (scripted) ---------- */
+function practice(target,opt){opt=opt||{};openSheet(p=>{
+  sheetHead(p,opt.title||'ฝึกพูดตาม');
+  if(opt.step)p.append(opt.step);
+  p.append(el('div','target',target));if(opt.th)p.append(el('p','mute',opt.th));
+  const res=el('div');const r=el('div','row wrap');
+  const l=el('button','btn g','ฟังตัวอย่าง');l.onclick=()=>speak(target);
+  const sl=el('button','btn g','ฟังช้า');sl.onclick=()=>speak(target,0.75);
+  const m=el('button','btn a','กดแล้วพูด');
+  m.onclick=async()=>{
+    if(rec){m.textContent='กำลังตรวจ...';m.disabled=true;const out=await stopRec();m.disabled=false;m.textContent='พูดอีกครั้ง';showRes(out);return}
+    stopSpeak();res.innerHTML='';
+    try{await startRec(target,t=>{res.textContent=t});m.textContent='พูดจบแล้ว กดตรวจ'}catch(e){rec=null;toast(e.message,4000)}
+  };
+  function showRes(out){
+    res.innerHTML='';
+    if(!out||!out.text){res.append(el('p','mute','ไม่ได้ยินเสียงครับ ลองใหม่อีกครั้ง'));return}
+    track(out.words);
+    const sc=out.pron!=null?out.pron:out.acc;const big=el('div','big',sc!=null?sc+'':'-');big.style.color=scoreColor(sc);res.append(big);
+    res.append(el('p','mute',sc>=80?'ผ่านครับ เยี่ยมมาก':sc>=60?'ใกล้แล้วครับ แตะคำสีเหลือง/แดงเพื่อดูจุดที่ต้องแก้':'ลองฟังตัวอย่างแล้วพูดใหม่อีกครั้งครับ'));
+    const ws=el('div','target');renderWords(ws,out.words,out.text);res.append(ws);
+    [['ความถูกต้อง',out.acc],['ความคล่อง',out.flu],['ครบถ้วน',out.comp],['จังหวะ/น้ำเสียง',out.pros]].forEach(([k,v])=>{if(v==null)return;res.append(el('div','mute',k+' '+v));const b=el('div','bar');const i=el('i');i.style.width=v+'%';b.append(i);res.append(b)});
+    if(opt.onDone){const n=el('button','btn w',opt.nextLabel||'ถัดไป');n.onclick=()=>opt.onDone(sc);res.append(n)}
+    else if(opt.send&&S&&$('#chat').classList.contains('on')){const s=el('button','btn w','ส่งเป็นคำตอบในบทสนทนา');s.onclick=()=>{closeSheet();handleTurn(out)};res.append(s)}
+  }
+  r.append(l,sl,m);p.append(r,res);
+})}
+
+/* ---------- daily lesson ---------- */
+async function startLesson(){
+  if(!hasAI()){toast('ใส่ Claude API Key ในหน้าตั้งค่าก่อนครับ');return show('settings')}
+  openSheet(p=>{sheetHead(p,'บทเรียนวันนี้');p.append(el('p','mute','ครูกุยกำลังเตรียมบทเรียนจากจุดอ่อนของคุณ...'))});
+  const t0=Date.now();
+  let items;
+  try{const j=await ai(`Create a short daily speaking lesson for a Thai adult learner who works in property/apartment management. Level: ${LEVEL[cfg.level]}. Known weak points: ${weakText()}. Make 5 useful spoken sentences (8-14 words) that practise these weak points (if none known, practise common Thai-speaker problems: final consonants, th, r/l, verb tense). Return JSON {"items":[{"en":"","th":"Thai meaning","focus_th":"short Thai note on what this sentence practises"}]}`);items=(j.items||[]).slice(0,5)}
+  catch(e){closeSheet();return toast(e.message,4000)}
+  if(!items.length){closeSheet();return toast('สร้างบทเรียนไม่สำเร็จ ลองใหม่ครับ')}
+  const scores=[];
+  const step=i=>{
+    if(i>=items.length){
+      addMinutes(Math.max(1,Math.round((Date.now()-t0)/60000)));
+      const avg=scores.length?Math.round(scores.reduce((a,c)=>a+c,0)/scores.length):null;
+      hist.push({id:Date.now(),date:today(),t:'บทเรียนวันนี้',pron:avg,gram:null,flu:null,msgs:items.map(x=>({role:'me',text:x.en}))});hist=hist.slice(-80);saveAll();
+      return openSheet(p=>{sheetHead(p,'จบบทเรียนแล้ว');const b=el('div','big',avg!=null?avg+'':'-');b.style.color=scoreColor(avg);p.append(b,el('p','mute','คะแนนออกเสียงเฉลี่ยของบทเรียนวันนี้ เก่งมากครับ'));const x=el('button','btn w','กลับหน้าแรก');x.onclick=()=>{closeSheet();renderHome()};p.append(x)});
     }
-    r.append(l,slow,m);p.append(r,res);
-  });
+    const it=items[i];const dots=el('div','dotsnav');items.forEach((_,k)=>dots.append(el('i',k===i?'on':'')));
+    practice(it.en,{title:'บทเรียนวันนี้ '+(i+1)+'/'+items.length,step:dots,th:(it.th||'')+(it.focus_th?' · '+it.focus_th:''),nextLabel:i<items.length-1?'ประโยคถัดไป':'ดูผลบทเรียน',onDone:sc=>{if(sc!=null)scores.push(sc);step(i+1)}});
+  };
+  step(0);
 }
+$('#lessonBtn').onclick=startLesson;$('#lessonBtn2').onclick=startLesson;
 
-/* ---------- SUMMARY ---------- */
+/* ---------- practice tab ---------- */
+function renderPracticeTab(){
+  const d=$('#soundDrill');d.innerHTML='';let ws=weakSounds().filter(x=>DRILL[x.ph]);
+  if(!ws.length)ws=['θ','r','v','s'].map(ph=>({ph}));
+  ws.slice(0,4).forEach(x=>{const b=el('button','chip','/'+x.ph+'/ '+DRILL[x.ph].slice(0,2).join(', '));b.onclick=()=>drill(x.ph);d.append(b)});
+}
+function drill(ph){const ws=DRILL[ph];const step=i=>{if(i>=ws.length){closeSheet();toast('ฝึกเสียง /'+ph+'/ ครบแล้วครับ');return}practice(ws[i],{title:'ฝึกเสียง /'+ph+'/ '+(i+1)+'/'+ws.length,th:SND_TIP[ph]||'',nextLabel:'คำถัดไป',onDone:()=>step(i+1)})};step(0)}
+$('#ownGo').onclick=()=>{const t=$('#ownText').value.trim();if(!t)return toast('พิมพ์ประโยคก่อนครับ');practice(t)};
+
+/* ---------- summary ---------- */
 $('#chatBack').onclick=()=>{if(rec)stopRec();stopSpeak();show('home')};
 $('#endBtn').onclick=async()=>{
   if(rec){await stopRec();$('#micBtn').classList.remove('rec')}
   stopSpeak();
-  const mine=S.msgs.filter(m=>m.role==='me');
-  if(!mine.length){show('home');return}
-  if(!stats.days.includes(today()))stats.days.push(today());stats.days=stats.days.slice(-400);stats.sessions=(stats.sessions||0)+1;LS.set('lumi_stats',stats);
-  show('summary');const body=$('#sumBody');body.innerHTML='';body.append(el('p','mute','กำลังวิเคราะห์...'));
+  const mine=S.msgs.filter(m=>m.role==='me');if(!mine.length){show('home');return}
+  addMinutes(Math.max(1,Math.round((Date.now()-S.start)/60000)));stats.sessions=(stats.sessions||0)+1;saveAll();
+  show('summary');$('#sumSub').textContent=S.sc.t;const body=$('#sumBody');body.innerHTML='';body.append(el('p','mute','ครูกุยกำลังวิเคราะห์...'));
   const av=k=>{const v=S.prons.map(x=>x[k]).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,c)=>a+c,0)/v.length):null};
   const weak={};S.prons.forEach(p=>p.words.forEach(w=>{const pa=w.PronunciationAssessment||{};if(pa.AccuracyScore!=null&&pa.AccuracyScore<70){const k=w.Word.toLowerCase();weak[k]=weak[k]||w}}));
+  const entry={id:Date.now(),date:today(),t:S.sc.t,pron:av('acc'),flu:null,gram:null,msgs:S.msgs.map(m=>({role:m.role,text:m.text}))};
   try{
-    const j=await gem(`You are an English speaking coach. Evaluate the learner (level target: ${LEVEL[cfg.level]}) in this conversation.
+    const j=await ai(`You are an English speaking coach. Evaluate the learner (target level: ${LEVEL[cfg.level]}) in this conversation.
 ${transcript()}
 Return JSON {"fluency":0-10,"grammar":0-10,"vocabulary":0-10,"strengths_th":"","improve_th":"","phrases":[{"wrong":"","right":"","explain_th":""}],"new_words":[{"en":"","th":""}]}
-Thai text must be friendly and polite (male, ending with ครับ). phrases: up to 5 of the learner's most useful mistakes. new_words: up to 5 useful words/phrases for this topic.`);
+Thai text: friendly, polite male tone ending with ครับ. phrases: up to 5 of the learner's most useful mistakes. new_words: up to 5 useful words/phrases for this topic.`);
+    entry.flu=j.fluency*10;entry.gram=j.grammar*10;
     body.innerHTML='';
-    const pa=av('acc');
-    const top=el('div','card');[['ความคล่อง',j.fluency],['ไวยากรณ์',j.grammar],['คำศัพท์',j.vocabulary]].forEach(([k,v])=>{top.append(el('div','mute',k+' '+v+'/10'));const b=el('div','bar');const i=el('i');i.style.width=(v*10)+'%';b.append(i);top.append(b)});
-    if(pa!=null){top.append(el('div','mute','การออกเสียงเฉลี่ย '+pa+'/100'));const b=el('div','bar');const i=el('i');i.style.width=pa+'%';i.style.background='var(--acc)';b.append(i);top.append(b)}
-    body.append(top);
-    const s=el('div','card');s.append(el('b','','จุดเด่น'),el('p','',j.strengths_th||''),el('b','','ควรพัฒนา'),el('p','',j.improve_th||''));body.append(s);
-    const ws=Object.values(weak);
-    if(ws.length){body.append(el('h3','','คำที่ควรฝึกออกเสียง'));const c=el('div','card');ws.slice(0,10).forEach(w=>{const b=el('span','w bad',w.Word);b.onclick=()=>wordSheet(w);c.append(b,document.createTextNode('  '))});body.append(c)}
-    if((j.phrases||[]).length){body.append(el('h3','','ประโยคที่ควรแก้'));j.phrases.forEach(ph=>{const c=el('div','card');c.append(el('div','bad',ph.wrong),el('div','',ph.right),el('p','mute',ph.explain_th||''));const r=el('div','tools');const a=el('button','chip','ฟัง');a.onclick=()=>speak(ph.right);const d=el('button','chip','เก็บไว้ทวน');d.onclick=()=>{addReview(ph.wrong,ph.right,ph.explain_th);d.textContent='เก็บแล้ว';d.disabled=true};r.append(a,d);c.append(r);body.append(c)})}
-    if((j.new_words||[]).length){body.append(el('h3','','คำศัพท์น่าใช้'));const c=el('div','card');j.new_words.forEach(w=>{const r=el('div','row');const a=el('button','chip','ฟัง');a.onclick=()=>speak(w.en);r.append(a,el('span','',w.en+' — '+(w.th||'')));r.style.marginBottom='6px';c.append(r)});body.append(c)}
+    const top=el('div','card');[['ความคล่อง',j.fluency*10],['ไวยากรณ์',j.grammar*10],['คำศัพท์',j.vocabulary*10],['การออกเสียง',entry.pron]].forEach(([k,v])=>{if(v==null||isNaN(v))return;top.append(el('div','mute',k+' '+v+'/100'));const b=el('div','bar');const i=el('i');i.style.width=v+'%';b.append(i);top.append(b)});body.append(top);
+    const s=el('div','card');s.style.marginTop='10px';s.append(el('b','','จุดเด่น'),el('p','',j.strengths_th||''),el('b','','ควรพัฒนา'),el('p','',j.improve_th||''));body.append(s);
+    const ws=Object.values(weak);if(ws.length){body.append(el('h2','','คำที่ควรฝึกออกเสียง'));const c=el('div','card');ws.slice(0,10).forEach(w=>{const b=el('span','w bad',w.Word);b.onclick=()=>wordSheet(w);c.append(b,document.createTextNode('  '))});body.append(c)}
+    if((j.phrases||[]).length){body.append(el('h2','','ประโยคที่ควรแก้'));j.phrases.forEach(ph=>{const c=el('div','card');c.style.marginBottom='8px';const wr=el('div','',ph.wrong);wr.style.cssText='color:var(--bad);text-decoration:line-through';c.append(wr,el('div','',ph.right),el('p','mute',ph.explain_th||''));const r=el('div','tools');const a=el('button','chip','ฟัง');a.onclick=()=>speak(ph.right);const d=el('button','chip','เก็บไว้ทวน');d.onclick=()=>{addReview(ph.wrong,ph.right,ph.explain_th);d.textContent='เก็บแล้ว';d.disabled=true};r.append(a,d);c.append(r);body.append(c)})}
+    if((j.new_words||[]).length){body.append(el('h2','','คำศัพท์น่าใช้'));const c=el('div','card');j.new_words.forEach(w=>{const r=el('div','row');r.style.marginBottom='6px';const a=el('button','chip','ฟัง');a.onclick=()=>speak(w.en);r.append(a,el('span','',w.en+' — '+(w.th||'')));c.append(r)});body.append(c)}
   }catch(e){body.innerHTML='';body.append(el('p','mute','สรุปไม่สำเร็จ: '+e.message))}
+  hist.push(entry);hist=hist.slice(-80);saveAll();
 };
 $('#sumHome').onclick=()=>show('home');
 
-/* ---------- REVIEW ---------- */
-function addReview(wrong,right,ex){if(review.some(r=>r.right===right))return;review.unshift({wrong:wrong,right:right,ex:ex||'',at:today(),pass:0});LS.set('lumi_review',review);toast('เก็บไว้ในคลังทวนแล้วครับ')}
+/* ---------- review ---------- */
+function addReview(wrong,right,ex){if(review.some(r=>r.right===right))return;review.unshift({wrong:wrong,right:right,ex:ex||'',at:today()});saveAll();toast('เก็บไว้ในคลังทวนแล้วครับ')}
 function renderReview(){
-  const l=$('#revList');l.innerHTML='';
-  if(!review.length){l.append(el('p','mute','ยังไม่มีประโยคในคลังครับ ตอนคุยกับครูกุย ถ้าประโยคไหนถูกแก้ ให้กด "เก็บไว้ทวน" ประโยคนั้นจะมาอยู่ที่นี่'));return}
-  review.forEach((r,i)=>{const c=el('div','card');if(r.wrong&&r.wrong!==r.right)c.append(el('div','bad',r.wrong));c.append(el('div','',r.right));if(r.ex)c.append(el('p','mute',r.ex));c.append(el('div','mute','เก็บเมื่อ '+r.at));
-    const t=el('div','tools');const a=el('button','chip','ฟัง');a.onclick=()=>speak(r.right);const b=el('button','chip','ฝึกพูด');b.onclick=()=>practice(r.right);const d=el('button','chip','ลบ');d.onclick=()=>{review.splice(i,1);LS.set('lumi_review',review);renderReview()};t.append(a,b,d);c.append(t);l.append(c)});
+  $('#revSub').textContent=review.length+' ประโยค';const l=$('#revList');l.innerHTML='';
+  if(!review.length){const c=el('div','card');c.append(el('p','mute','ยังไม่มีประโยคในคลังครับ ตอนคุยกับครูกุย ถ้าประโยคไหนถูกแก้ ให้กด "เก็บไว้ทวน"'));l.append(c);return}
+  review.forEach((r,i)=>{const c=el('div','card');c.style.marginBottom='10px';if(r.wrong&&r.wrong!==r.right){const w=el('div','',r.wrong);w.style.cssText='color:var(--bad);text-decoration:line-through;font-size:14px';c.append(w)}c.append(el('div','',r.right));if(r.ex)c.append(el('p','mute',r.ex));
+    const t=el('div','tools');const a=el('button','chip','ฟัง');a.onclick=()=>speak(r.right);const b=el('button','chip','ฝึกพูด');b.onclick=()=>practice(r.right);const d=el('button','chip','ลบ');d.onclick=()=>{review.splice(i,1);saveAll();renderReview()};t.append(a,b,d);c.append(t);l.append(c)});
 }
 
-/* ---------- SETTINGS ---------- */
-function fillSet(){['provider','clKey','clModel','azKey','azRegion','gemKey','gemModel','level','voice','rate'].forEach(k=>$('#'+k).value=cfg[k]);$('#rateV').textContent=cfg.rate+'x';$('#testOut').textContent=''}
-function readSet(){['provider','clKey','clModel','azKey','azRegion','gemKey','gemModel','level','voice'].forEach(k=>cfg[k]=$('#'+k).value.trim());if(!cfg.clModel)cfg.clModel=DEF.clModel;cfg.rate=parseFloat($('#rate').value)||1;if(!cfg.azRegion)cfg.azRegion=DEF.azRegion;if(!cfg.gemModel)cfg.gemModel=DEF.gemModel}
-$('#rate').oninput=e=>$('#rateV').textContent=e.target.value+'x';
-$('#saveSet').onclick=()=>{readSet();LS.set('lumi_cfg',cfg);toast('บันทึกแล้วครับ');show('home')};
-$('#testVoice').onclick=()=>{readSet();$('#testOut').textContent=hasAz()?'กำลังทดสอบเสียง Azure...':'ยังไม่มี Azure Key ใช้เสียงของเครื่องแทน';speak("Hi, I'm Kru Kui. Nice to meet you!").then(()=>$('#testOut').textContent='ถ้าได้ยินเสียงแสดงว่าใช้ได้ครับ')};
-$('#testGem').onclick=async()=>{readSet();$('#testOut').textContent='กำลังทดสอบ AI...';try{const j=await gem('Return JSON {"ok":"AI is working"}');$('#testOut').textContent='สำเร็จ: '+j.ok}catch(e){$('#testOut').textContent='ไม่สำเร็จ: '+e.message}};
-$('#clearAll').onclick=()=>openSheet(p=>{p.append(el('h4','','ล้างข้อมูลทั้งหมด?'),el('p','mute','ประวัติ สถิติ และคลังทวนจะหายทั้งหมด (Key ยังอยู่)'));const r=el('div','row');const y=el('button','btn a','ล้างข้อมูล');y.onclick=()=>{stats={days:[],sessions:0};review=[];LS.set('lumi_stats',stats);LS.set('lumi_review',review);closeSheet();toast('ล้างแล้วครับ')};const n=el('button','btn g','ยกเลิก');n.onclick=closeSheet;r.append(y,n);p.append(r)});
+/* ---------- progress ---------- */
+function renderProgress(){
+  const ch=$('#chart');const pts=hist.slice(-20);const W=320,H=150,P=14;
+  let svg='';[25,50,75,100].forEach(v=>{const y=H-P-(H-2*P)*v/100;svg+=`<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"/>`});
+  const line=(k,col)=>{const v=pts.map((h,i)=>[i,h[k]]).filter(x=>x[1]!=null);if(!v.length)return '';const n=Math.max(1,pts.length-1);const xy=v.map(([i,y])=>[(pts.length===1?W/2:P+(W-2*P)*i/n),H-P-(H-2*P)*y/100]);return `<polyline fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${xy.map(p=>p.join(',')).join(' ')}"/>`};
+  svg+=line('pron','var(--acc)')+line('gram','var(--pri)')+line('flu','var(--good)');
+  if(!pts.length)svg+=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="13" fill="var(--mute)">ยังไม่มีข้อมูล ลองคุยกับครูกุยก่อนครับ</text>`;
+  ch.innerHTML=svg;
+  const ws=$('#weakSounds');ws.innerHTML='';const s=weakSounds();
+  if(!s.length)ws.append(el('p','mute','ยังเก็บข้อมูลไม่พอ ฝึกพูดผ่านไมค์อีกสักหน่อยครับ'));
+  s.forEach(x=>{const r=el('div','ws');r.append(el('b','','/'+x.ph+'/'));const mid=el('div');mid.append(el('div','',SND_TIP[x.ph]||('เช่นในคำว่า '+x.ex)));const b=el('div','bar');const i=el('i');i.style.width=Math.round(x.rate*100)+'%';b.append(i);mid.append(b);r.append(mid,el('span','n','พลาด '+Math.round(x.rate*100)+'%'));if(DRILL[x.ph]){r.style.cursor='pointer';r.onclick=()=>drill(x.ph)}ws.append(r)});
+  const wg=$('#weakGram');wg.innerHTML='';const g=weakGram();
+  if(!g.length)wg.append(el('p','mute','ยังไม่พบจุดที่ผิดซ้ำครับ'));
+  g.forEach(x=>{const r=el('div','ws');r.style.gridTemplateColumns='minmax(0,1fr) 54px';const mid=el('div');mid.append(el('div','',GRAM_TH[x.tag]||x.tag));if(x.ex)mid.append(el('div','mute','เช่น '+x.ex));r.append(mid,el('span','n',x.n+' ครั้ง'));wg.append(r)});
+  const best=Math.max(0,...hist.map(h=>h.pron||0));const st=streak();const ss=stats.sessions||0;
+  const B=[['3','ติดกัน 3 วัน',st>=3],['7','ติดกัน 7 วัน',st>=7],['30','ติดกัน 30 วัน',st>=30],['1st','คุยครั้งแรก',ss>=1],['10','คุยครบ 10 ครั้ง',ss>=10],['50','คุยครบ 50 ครั้ง',ss>=50],['90+','ออกเสียง 90+',best>=90],['20','เก็บประโยค 20',review.length>=20]];
+  const bd=$('#badges');bd.innerHTML='';B.forEach(([s,t,got])=>{const d=el('div','bdg'+(got?' got':''));d.append(el('div','md',s),el('div','',t));bd.append(d)});
+  const hl=$('#histList');hl.innerHTML='';if(!hist.length)hl.append(el('p','mute','ยังไม่มีประวัติครับ'));
+  hist.slice().reverse().slice(0,30).forEach(h=>{const b=el('button','hist');const l=el('div');l.append(el('div','',h.t),el('div','mute',h.date));b.append(l,el('div','mute',h.pron!=null?'ออกเสียง '+h.pron:''));b.onclick=()=>openSheet(p=>{sheetHead(p,h.t+' · '+h.date);(h.msgs||[]).forEach(m=>{const d=el('div','m '+(m.role==='ai'?'ai':'me'));d.style.marginBottom='8px';d.append(el('div','',m.text));p.append(d)})});hl.append(b)});
+}
 
-$('#goSet').onclick=()=>show('settings');
-$('#goReview').onclick=()=>show('review');
-document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>show('home'));
+/* ---------- settings ---------- */
+const FIELDS=['provider','clKey','clModel','azKey','azRegion','gemKey','gemModel','level','voice','rate','goalMin'];
+function fillSet(){FIELDS.forEach(k=>$('#'+k).value=cfg[k]);$('#rateV').textContent=cfg.rate+'x';$('#testOut').textContent='';document.querySelectorAll('#themeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===cfg.theme))}
+function readSet(){FIELDS.forEach(k=>cfg[k]=String($('#'+k).value).trim());cfg.rate=parseFloat(cfg.rate)||1;cfg.goalMin=+cfg.goalMin||10;if(!cfg.azRegion)cfg.azRegion=DEF.azRegion;if(!cfg.clModel)cfg.clModel=DEF.clModel;if(!cfg.gemModel)cfg.gemModel=DEF.gemModel}
+document.querySelectorAll('#themeSeg button').forEach(b=>b.onclick=()=>{cfg.theme=b.dataset.v;applyTheme();LS.set('lumi_cfg',cfg);fillSet()});
+$('#rate').oninput=e=>$('#rateV').textContent=e.target.value+'x';
+$('#saveSet').onclick=()=>{readSet();
+  if(/^sk-ant-/.test(cfg.azKey)&&!cfg.clKey){cfg.clKey=cfg.azKey;cfg.azKey='';fillSet();toast('ย้าย Claude Key ไปช่องที่ถูกต้องให้แล้ว ใส่ Azure Key อีกครั้งครับ',4500)}
+  else if(/^sk-ant-/.test(cfg.azKey)){toast('ช่อง Azure Key มี Claude Key อยู่ ใส่ KEY 1 จาก Azure แทนครับ',4500);return}
+  LS.set('lumi_cfg',cfg);toast('บันทึกแล้วครับ');if(cfg.azKey)show('home')};
+$('#testVoice').onclick=()=>{readSet();$('#testOut').textContent=hasAz()?'กำลังทดสอบเสียง Azure...':'ยังไม่มี Azure Key ใช้เสียงเครื่องแทน';speak("Hi, I'm Kru Kui. Nice to meet you!").then(()=>$('#testOut').textContent='ถ้าได้ยินเสียง แสดงว่าใช้ได้ครับ')};
+$('#testGem').onclick=async()=>{readSet();$('#testOut').textContent='กำลังทดสอบ AI...';try{const j=await ai('Return JSON {"ok":"AI is working"}');$('#testOut').textContent='สำเร็จ: '+j.ok}catch(e){$('#testOut').textContent='ไม่สำเร็จ: '+e.message}};
+$('#clearAll').onclick=()=>openSheet(p=>{sheetHead(p,'ล้างข้อมูลทั้งหมด?');p.append(el('p','mute','ประวัติ สถิติ จุดอ่อน และคลังทวนจะหายทั้งหมด (Key ยังอยู่)'));const y=el('button','btn a w','ล้างข้อมูล');y.onclick=()=>{stats={days:{},sessions:0};review=[];prof={snd:{},words:{},gram:{}};hist=[];saveAll();closeSheet();toast('ล้างแล้วครับ')};p.append(y)});
+
+/* ---------- onboarding ---------- */
+function onboard(){
+  const pages=[
+    ['สวัสดีครับ ผมครูกุย','ผมจะเป็นคู่ฝึกพูดภาษาอังกฤษของคุณ คุยได้ทุกเวลา แก้ประโยคและตรวจการออกเสียงให้ทุกครั้งที่พูด'],
+    ['ยิ่งฝึก ยิ่งรู้จักคุณ','ผมจะจำเสียงและไวยากรณ์ที่คุณพลาดบ่อย แล้วเลือกบทเรียนให้ตรงจุด ข้อมูลทั้งหมดเก็บในเครื่องนี้เท่านั้น'],
+    ['ระดับของคุณ','เลือกระดับให้ผมพูดได้พอดีกับคุณ (เปลี่ยนทีหลังได้)']
+  ];
+  const go=i=>openSheet(p=>{
+    const av=el('div');av.style.cssText='width:130px;margin:0 auto';av.innerHTML=kuiSvg();p.append(av);
+    const dots=el('div','dotsnav');pages.forEach((_,k)=>dots.append(el('i',k===i?'on':'')));p.append(dots);
+    const h=el('h4');h.style.justifyContent='center';h.textContent=pages[i][0];p.append(h);const t=el('p','',pages[i][1]);t.style.textAlign='center';p.append(t);
+    if(i===2){const s=el('div','seg');[['beginner','เริ่มต้น'],['intermediate','พอสื่อสารได้'],['advanced','ค่อนข้างดี']].forEach(([v,l])=>{const b=el('button',cfg.level===v?'on':'',l);b.onclick=()=>{cfg.level=v;LS.set('lumi_cfg',cfg);go(2)};s.append(b)});p.append(s)}
+    const n=el('button','btn a w',i<2?'ถัดไป':(hasAI()&&hasAz()?'เริ่มใช้งาน':'ไปใส่ Key'));n.style.marginTop='16px';
+    n.onclick=()=>{if(i<2)return go(i+1);LS.set('kk_onboarded',1);closeSheet();if(!(hasAI()&&hasAz()))show('settings')};p.append(n);
+  });
+  go(0);
+}
+
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 renderHome();
+if(!LS.get('kk_onboarded',0))onboard();
 }
 </script>
 </body>
