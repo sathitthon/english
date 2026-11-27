@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="เลขากุย">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="kui-192.png">
+<link rel="apple-touch-icon" href="kui-192.png">
 <title>เลขากุย English</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
@@ -130,7 +130,7 @@ label{display:block;font-weight:600;margin:14px 0 6px}
 .mic.rec svg{display:none}.mic.rec .wave{display:flex}
 .mic.rec{animation:pulse 1.2s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 #ff7a5999}100%{box-shadow:0 0 0 22px #ff7a5900}}
-.mixbar{display:flex;justify-content:center;gap:8px;padding:0 16px}
+.mixbar{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:0 16px}
 .parts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .parts span{font-size:13px;padding:4px 10px;border-radius:999px;background:#e6f9ec;color:#11602e}
 .live{text-align:center;color:var(--mute);font-size:14px;min-height:22px;padding:0 16px}
@@ -173,6 +173,20 @@ label{display:block;font-weight:600;margin:14px 0 6px}
 .seg{display:flex;background:var(--soft);border-radius:14px;padding:4px;gap:4px}
 .seg button{flex:1;min-height:40px;border-radius:10px;font-size:14px}
 .seg button.on{background:var(--card);font-weight:600;box-shadow:var(--shadow)}
+.intro{position:fixed;inset:0;z-index:50;background:#262b66;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom))}
+.intro.on{display:flex}
+.intro .av{width:min(260px,58vw);margin-bottom:6px}
+.intro h2{font-size:26px;margin:6px 0 8px;line-height:1.25}
+.intro p{max-width:440px;margin:0 auto 6px;opacity:.88;font-size:16px}
+.intro .ex{background:#ffffff1a;border-radius:14px;padding:10px 14px;margin:10px auto;max-width:440px;font-size:15px;text-align:left}
+.intro .ex b{color:#7dffa6}
+.intro .dotsnav i{background:#ffffff40}.intro .dotsnav i.on{background:#1fcf5a}
+.intro .btns{display:flex;gap:10px;width:100%;max-width:440px;margin-top:16px}
+.intro .btns .btn{flex:1}
+.intro .skip{position:absolute;top:calc(14px + env(safe-area-inset-top));right:18px;color:#fff;opacity:.75;font-size:15px;padding:10px}
+.intro .seg{background:#ffffff1a;width:100%;max-width:440px;margin-top:8px}.intro .seg button{color:#fff}.intro .seg button.on{background:#fff;color:#262b66}
+.intro .slide{animation:rise .35s ease}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
 .toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;display:none;z-index:40;max-width:90vw;text-align:center}
 .toast.on{display:block}
 .banner{background:#fff3e6;color:#7a3c00;border:1px solid #ffd3a8;border-radius:16px;padding:12px 14px;margin-top:12px;font-size:14.5px}
@@ -258,7 +272,7 @@ label{display:block;font-weight:600;margin:14px 0 6px}
       <div class="tools" id="voiceTools" hidden><button class="chip" id="capToggle">ซ่อนข้อความ (ฝึกฟัง)</button><button class="chip" id="replayBtn">ฟังอีกครั้ง</button></div></div>
   </div>
   <div class="msgs" id="msgs"></div>
-  <div class="mixbar"><button class="chip" id="mixBtn"></button></div>
+  <div class="mixbar"><button class="chip" id="hfBtn"></button><button class="chip" id="mixBtn"></button></div>
   <div class="live" id="live"></div>
   <div class="dock">
     <button class="side" id="helpBtn"><span class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h0"/></svg></span>พูดไม่ออก</button>
@@ -324,6 +338,8 @@ label{display:block;font-weight:600;margin:14px 0 6px}
   <select class="inp" id="level"><option value="beginner">เริ่มต้น</option><option value="intermediate">พอสื่อสารได้</option><option value="advanced">ค่อนข้างดี</option></select>
   <label for="goalMin">เป้าหมายฝึกต่อวัน (นาที)</label>
   <select class="inp" id="goalMin"><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option></select>
+  <label for="hfPause">โหมดคุยต่อเนื่อง: เงียบนานเท่าไหร่ถึงให้กุยตอบ</label>
+  <select class="inp" id="hfPause"><option value="1">1 วินาที (ไว)</option><option value="1.5">1.5 วินาที</option><option value="2">2 วินาที</option><option value="3">3 วินาที (คิดนานได้)</option></select>
   <label for="voice">เสียงของเลขากุย</label>
   <select class="inp" id="voice">
     <option value="en-US-JennyNeural">Jenny (อเมริกัน หญิง)</option>
@@ -344,9 +360,10 @@ label{display:block;font-weight:600;margin:14px 0 6px}
   <p class="mute" id="testOut"></p>
   <label>ใช้ในเครื่องอื่น</label>
   <button class="btn g w" id="qrBtn">ส่งการตั้งค่าไปมือถือ (QR code)</button>
+  <button class="btn g w" id="introBtn" style="margin-top:10px">ดูหน้าแนะนำเลขากุยอีกครั้ง</button>
   <label>ข้อมูลในเครื่อง</label>
   <button class="btn g" id="clearAll">ล้างประวัติ สถิติ และคลังทวน</button>
-  <p class="mute" style="margin-top:18px">เวอร์ชัน 2.5</p>
+  <p class="mute" style="margin-top:18px">เวอร์ชัน 2.7</p>
 </section>
 </div>
 
@@ -358,6 +375,7 @@ label{display:block;font-weight:600;margin:14px 0 6px}
 </div></nav>
 
 <div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
+<div class="intro" id="intro"></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -365,7 +383,7 @@ label{display:block;font-weight:600;margin:14px 0 6px}
 const $=s=>document.querySelector(s);
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const DEF={provider:'claude',clKey:'',clModel:'claude-haiku-5-5',azKey:'',azRegion:'southeastasia',gemKey:'',gemModel:'gemini-flash-latest',level:'intermediate',voice:'en-US-JennyNeural',rate:0.95,goalMin:10,theme:'auto',mixed:false};
+const DEF={provider:'claude',clKey:'',clModel:'claude-haiku-5-5',azKey:'',azRegion:'southeastasia',gemKey:'',gemModel:'gemini-flash-latest',level:'intermediate',voice:'en-US-JennyNeural',rate:0.95,goalMin:10,theme:'auto',mixed:false,hf:false,hfPause:1.5};
 let cfg=Object.assign({},DEF,LS.get('lumi_cfg',{}));
 if(!cfg.voiceSet){if(cfg.voice==='en-US-GuyNeural')cfg.voice='en-US-JennyNeural';cfg.voiceSet=1;LS.set('lumi_cfg',cfg)}
 let stats=LS.get('lumi_stats',{days:{},sessions:0});
@@ -504,8 +522,8 @@ async function startRec(ref,onLive,lang){lang=lang||'en-US';
   try{pc.phonemeAlphabet='IPA'}catch(e){}try{pc.enableProsodyAssessment=true}catch(e){}
   if(lang==='en-US')pc.applyTo(r);
   buf={texts:[],words:[],scores:[],err:null};liveCb=onLive;
-  r.recognizing=(s,e)=>{liveCb&&liveCb(buf.texts.concat(e.result.text).join(' '))};
-  r.recognized=(s,e)=>{if(e.result.reason!==SpeechSDK.ResultReason.RecognizedSpeech||!e.result.text)return;buf.texts.push(e.result.text);liveCb&&liveCb(buf.texts.join(' '));
+  r.recognizing=(s,e)=>{hfActivity();liveCb&&liveCb(buf.texts.concat(e.result.text).join(' '))};
+  r.recognized=(s,e)=>{if(e.result.reason!==SpeechSDK.ResultReason.RecognizedSpeech||!e.result.text)return;buf.texts.push(e.result.text);liveCb&&liveCb(buf.texts.join(' '));hfPhrase();
     try{const js=JSON.parse(e.result.properties.getProperty(SpeechSDK.PropertyId.SpeechServiceResponse_JsonResult)||'{}');const nb=js.NBest&&js.NBest[0];if(nb){buf.words.push(...(nb.Words||[]));if(nb.PronunciationAssessment)buf.scores.push(nb.PronunciationAssessment)}}catch(err){}};
   r.canceled=(s,e)=>{if(e.reason===SpeechSDK.CancellationReason.Error){buf.err=e.errorDetails;toast('Azure: '+(/1006|401|auth/i.test(e.errorDetails)?'Key หรือ Region ไม่ถูกต้อง':e.errorDetails),4000)}};
   rec=r;
@@ -547,6 +565,7 @@ $('#goSet').onclick=()=>show('settings');$('#setBack').onclick=()=>show('home');
 /* ---------- CHAT ---------- */
 async function startSession(sc){
   if(!hasAI()){toast('ใส่ Claude API Key ในหน้าตั้งค่าก่อนค่ะ');return show('settings')}
+  pending=null;clearHF();
   S={sc:sc,msgs:[],start:Date.now(),prons:[],fixes:[]};
   $('#chatTitle').textContent=sc.t;$('#msgs').innerHTML='';$('#live').textContent='';$('#stageCap').textContent='';
   show('chat');
@@ -564,6 +583,7 @@ async function addAI(text){
   const c=el('button','chip','ตอบยังไงดี');c.onclick=()=>suggest(text);
   tl.append(a,b,c);m.append(tl);$('#msgs').append(m);scrollDown();
   await say(text);
+  hfNext();
 }
 async function say(text){avState('speaking');await speak(text);avState(rec?'listening':'')}
 function addMe(res){
@@ -606,7 +626,11 @@ Return JSON exactly: {"full_en":"","heard_en":"","thai_parts":[],"reply":"","cor
       const b=el('button','chip on','พูดประโยคเต็ม');b.onclick=()=>practice(j.full_en,{title:'พูดประโยคเต็มก่อนไปต่อ',nextLabel:'ไปต่อในบทสนทนา',onDone:()=>{closeSheet();go()}});
       const k=el('button','chip','ข้ามไปก่อน');k.onclick=go;
       tl.append(a,b,k);fx.append(tl);pending=go;busy=false;avState('');
-      speak(j.full_en);
+      if(cfg.hf){
+        hfDone=r=>{const sc=r&&(r.pron!=null?r.pron:r.acc);if(r&&r.text){track(r.words);const c=el('span','sco','พูดประโยคเต็ม: '+(sc!=null?sc+' คะแนน':'ได้ยินแล้ว'));c.style.color=scoreColor(sc);fx.append(c)}go()};
+        hfTarget=j.full_en;
+        (async()=>{avState('speaking');await speak(j.full_en);avState('');if(pending===go&&chatOn())micStart('practice',j.full_en)})();
+      } else speak(j.full_en);
       return;
     }
     if(c.ok||!c.corrected){fx.append(el('span','ok','ประโยคนี้ถูกต้องแล้วค่ะ'))}
@@ -629,14 +653,43 @@ function mixLabel(){$('#mixBtn').textContent=cfg.mixed?'โหมดไทยป
 mixLabel();
 $('#mixBtn').onclick=()=>{if(rec)return toast('หยุดพูดก่อนแล้วค่อยเปลี่ยนโหมดค่ะ');cfg.mixed=!cfg.mixed;LS.set('lumi_cfg',cfg);mixLabel();toast(cfg.mixed?'พูดอังกฤษแล้วใช้คำไทยแทรกตรงที่นึกไม่ออกได้เลย (รอบนี้จะไม่ให้คะแนนออกเสียง)':'กลับมาใช้โหมดอังกฤษ ให้คะแนนออกเสียงตามปกติ',4500)};
 let pending=null,rec_mixed=false;
+/* ---------- hands-free (continuous talk) ---------- */
+let hfListening=false,hfMode='turn',hfT=null,hfIdleT=null,hfTarget='',hfDone=null;
+const chatOn=()=>$('#chat').classList.contains('on');
+function hfLabel(){$('#hfBtn').textContent=cfg.hf?'คุยต่อเนื่อง: เปิด (ไม่ต้องกดปุ่ม)':'คุยต่อเนื่อง: ปิด';$('#hfBtn').classList.toggle('on',!!cfg.hf)}
+function clearHF(){clearTimeout(hfT);clearTimeout(hfIdleT);hfListening=false}
+function hfActivity(){if(!hfListening)return;clearTimeout(hfT);clearTimeout(hfIdleT)}
+function hfPhrase(){if(!hfListening)return;clearTimeout(hfT);hfT=setTimeout(()=>{if(rec&&hfListening)micStop()},(+cfg.hfPause||1.5)*1000)}
+function hfIdle(){clearTimeout(hfIdleT);hfIdleT=setTimeout(async()=>{if(rec&&hfListening&&!(buf&&buf.texts.length)){clearHF();await stopRec();$('#micBtn').classList.remove('rec');avState('');$('#live').textContent='ไม่ได้ยินเสียงพูด กดไมค์เมื่อพร้อมพูดต่อนะคะ'}},20000)}
+async function micStart(mode,target){
+  if(rec||busy||!chatOn())return;
+  hfMode=mode||'turn';hfTarget=target||'';stopSpeak();
+  const lang=hfMode==='practice'?'en-US':(cfg.mixed?'th-TH':'en-US');rec_mixed=hfMode==='turn'&&!!cfg.mixed;
+  try{await startRec(hfMode==='practice'?hfTarget:'',t=>$('#live').textContent=t,lang)}
+  catch(e){rec=null;clearHF();toast(e.message,4000);return}
+  $('#micBtn').classList.add('rec');avState('listening');
+  if(cfg.hf){hfListening=true;hfIdle();$('#live').textContent=hfMode==='practice'?'พูดประโยคเต็มตามกุยได้เลยค่ะ':'พูดได้เลย หยุดสักครู่แล้วกุยจะตอบเองค่ะ'}
+  else $('#live').textContent='พูดได้เลย พูดจบแล้วกดไมค์อีกครั้งค่ะ';
+}
+async function micStop(){
+  clearHF();$('#micBtn').classList.remove('rec');$('#live').textContent='กำลังประมวลผล...';
+  const r=await stopRec();$('#live').textContent='';
+  if(hfMode==='practice'){const d=hfDone;hfDone=null;hfMode='turn';d&&d(r);return}
+  if(r)r.mixed=rec_mixed;
+  if(cfg.hf&&(!r||!r.text)){avState('');$('#live').textContent='ไม่ได้ยินเสียงพูด กดไมค์เมื่อพร้อมพูดต่อนะคะ';return}
+  handleTurn(r);
+}
+function hfNext(){if(cfg.hf&&chatOn()&&!pending&&!busy&&!rec&&!$('#sheet').classList.contains('on'))setTimeout(()=>micStart('turn'),250)}
+$('#hfBtn').onclick=()=>{cfg.hf=!cfg.hf;LS.set('lumi_cfg',cfg);hfLabel();
+  if(cfg.hf){toast('เปิดคุยต่อเนื่องแล้ว กุยพูดจบจะฟังต่อเอง พอคุณหยุดพูดกุยจะตอบเองค่ะ',4500);if(!rec)hfNext()}
+  else{clearHF();toast('ปิดคุยต่อเนื่องแล้ว กลับมากดไมค์ทีละครั้งค่ะ')}};
+hfLabel();
 $('#micBtn').onclick=async()=>{
-  const b=$('#micBtn');
-  if(rec){b.classList.remove('rec');$('#live').textContent='กำลังประมวลผล...';const r=await stopRec();$('#live').textContent='';if(r)r.mixed=rec_mixed;handleTurn(r);return}
-  if(pending)return toast('พูดประโยคเต็มหรือกด "ข้ามไปก่อน" ก่อนค่ะ');
+  if(rec)return micStop();
+  if(pending&&!cfg.hf)return toast('พูดประโยคเต็มหรือกด "ข้ามไปก่อน" ก่อนค่ะ');
   if(busy)return toast('รอเลขากุยตอบก่อนค่ะ');
-  stopSpeak();
-  try{rec_mixed=!!cfg.mixed;await startRec('',t=>$('#live').textContent=t,rec_mixed?'th-TH':'en-US');b.classList.add('rec');avState('listening');$('#live').textContent='พูดได้เลย พูดจบแล้วกดไมค์อีกครั้ง'}
-  catch(e){rec=null;toast(e.message,4000)}
+  if(pending&&cfg.hf&&hfDone)return micStart('practice',hfTarget);
+  micStart('turn');
 };
 $('#voiceBtn').onclick=()=>{const on=$('#chat').classList.toggle('voice');$('#voiceTools').hidden=!on;$('#voiceBtn').classList.toggle('on',on);if(!on)$('#chat').classList.remove('hidecap')};
 $('#capToggle').onclick=()=>{const h=$('#chat').classList.toggle('hidecap');$('#capToggle').textContent=h?'แสดงข้อความ':'ซ่อนข้อความ (ฝึกฟัง)'};
@@ -725,8 +778,8 @@ function drill(ph){const ws=DRILL[ph];const step=i=>{if(i>=ws.length){closeSheet
 $('#ownGo').onclick=()=>{const t=$('#ownText').value.trim();if(!t)return toast('พิมพ์ประโยคก่อนค่ะ');practice(t)};
 
 /* ---------- summary ---------- */
-$('#chatBack').onclick=()=>{if(rec)stopRec();stopSpeak();show('home')};
-$('#endBtn').onclick=async()=>{
+$('#chatBack').onclick=()=>{clearHF();if(rec)stopRec();stopSpeak();show('home')};
+$('#endBtn').onclick=async()=>{clearHF();pending=null;
   if(rec){await stopRec();$('#micBtn').classList.remove('rec')}
   stopSpeak();
   const mine=S.msgs.filter(m=>m.role==='me');if(!mine.length){show('home');return}
@@ -783,9 +836,9 @@ function renderProgress(){
 }
 
 /* ---------- settings ---------- */
-const FIELDS=['provider','clKey','clModel','azKey','azRegion','gemKey','gemModel','level','voice','rate','goalMin'];
+const FIELDS=['provider','clKey','clModel','azKey','azRegion','gemKey','gemModel','level','voice','rate','goalMin','hfPause'];
 function fillSet(){FIELDS.forEach(k=>$('#'+k).value=cfg[k]);$('#rateV').textContent=cfg.rate+'x';$('#testOut').textContent='';document.querySelectorAll('#themeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===cfg.theme))}
-function readSet(){FIELDS.forEach(k=>cfg[k]=String($('#'+k).value).trim());cfg.rate=parseFloat(cfg.rate)||1;cfg.goalMin=+cfg.goalMin||10;if(!cfg.azRegion)cfg.azRegion=DEF.azRegion;if(!cfg.clModel)cfg.clModel=DEF.clModel;if(!cfg.gemModel)cfg.gemModel=DEF.gemModel}
+function readSet(){FIELDS.forEach(k=>cfg[k]=String($('#'+k).value).trim());cfg.rate=parseFloat(cfg.rate)||1;cfg.goalMin=+cfg.goalMin||10;cfg.hfPause=+cfg.hfPause||1.5;if(!cfg.azRegion)cfg.azRegion=DEF.azRegion;if(!cfg.clModel)cfg.clModel=DEF.clModel;if(!cfg.gemModel)cfg.gemModel=DEF.gemModel}
 document.querySelectorAll('#themeSeg button').forEach(b=>b.onclick=()=>{cfg.theme=b.dataset.v;applyTheme();LS.set('lumi_cfg',cfg);fillSet()});
 $('#rate').oninput=e=>$('#rateV').textContent=e.target.value+'x';
 $('#saveSet').onclick=()=>{readSet();
@@ -798,23 +851,33 @@ $('#clearAll').onclick=()=>openSheet(p=>{sheetHead(p,'ล้างข้อม�
 
 /* ---------- onboarding ---------- */
 function onboard(){
+  const I=$('#intro');
   const pages=[
-    ['สวัสดีค่ะ เลขากุยเองค่ะ','เลขากุยจะเป็นคู่ฝึกพูดภาษาอังกฤษของคุณ คุยได้ทุกเวลา แก้ประโยคและตรวจการออกเสียงให้ทุกครั้งที่พูด'],
-    ['ยิ่งฝึก ยิ่งรู้จักคุณ','เลขากุยจะจำเสียงและไวยากรณ์ที่คุณพลาดบ่อย แล้วเลือกบทเรียนให้ตรงจุด ข้อมูลทั้งหมดเก็บในเครื่องนี้เท่านั้น'],
-    ['ระดับของคุณ','เลือกระดับให้เลขากุยพูดได้พอดีกับคุณ (เปลี่ยนทีหลังได้)']
+    {t:'สวัสดีค่ะ กุยเองค่ะ',p:'แมวเลขาสามสีประจำโครงการ PD15 ต่อจากนี้กุยจะเป็นคู่ซ้อมพูดภาษาอังกฤษให้ คุยได้ทุกเวลาเลยค่ะ'},
+    {t:'พูดได้เลย กุยแก้ให้',p:'กดไมค์แล้วพูดอังกฤษ กุยจะแก้ประโยคให้เป็นแบบเจ้าของภาษา และให้คะแนนการออกเสียงทีละคำ คำไหนเป็นสีแดง แตะดูวิธีออกเสียงได้ค่ะ'},
+    {t:'นึกคำไม่ออก พูดไทยแทรกได้',p:'เปิดโหมดไทยปนในห้องคุย แล้วพูดไทยตรงคำที่นึกไม่ออก กุยจะเรียบเรียงเป็นประโยคอังกฤษเต็มให้ฝึกพูดก่อนคุยต่อค่ะ',ex:'"I need someone to <b>ซ่อม</b> the <b>แอร์</b>"<br>→ I need someone to <b>repair</b> the <b>air conditioner</b>.'},
+    {t:'ยิ่งฝึก กุยยิ่งรู้ใจ',p:'กุยจะจำเสียงและไวยากรณ์ที่พลาดบ่อย แล้วจัดบทเรียนวันละ 5 ประโยคให้ตรงจุด ข้อมูลทั้งหมดเก็บในเครื่องนี้เท่านั้นค่ะ'},
+    {t:'ระดับภาษาอังกฤษของคุณ',p:'เลือกให้กุยพูดได้พอดีกับคุณ เปลี่ยนทีหลังได้ในหน้าตั้งค่าค่ะ',level:true}
   ];
-  const go=i=>openSheet(p=>{
-    const av=el('div');av.style.cssText='width:130px;margin:0 auto';av.innerHTML=kuiSvg();p.append(av);
-    const dots=el('div','dotsnav');pages.forEach((_,k)=>dots.append(el('i',k===i?'on':'')));p.append(dots);
-    const h=el('h4');h.style.justifyContent='center';h.textContent=pages[i][0];p.append(h);const t=el('p','',pages[i][1]);t.style.textAlign='center';p.append(t);
-    if(i===2){const s=el('div','seg');[['beginner','เริ่มต้น'],['intermediate','พอสื่อสารได้'],['advanced','ค่อนข้างดี']].forEach(([v,l])=>{const b=el('button',cfg.level===v?'on':'',l);b.onclick=()=>{cfg.level=v;LS.set('lumi_cfg',cfg);go(2)};s.append(b)});p.append(s)}
-    const n=el('button','btn a w',i<2?'ถัดไป':(hasAI()&&hasAz()?'เริ่มใช้งาน':'ไปใส่ Key'));n.style.marginTop='16px';
-    n.onclick=()=>{if(i<2)return go(i+1);LS.set('kk_onboarded',1);closeSheet();if(!(hasAI()&&hasAz()))show('settings')};p.append(n);
-  });
+  const finish=()=>{LS.set('kk_onboarded',1);LS.set('kk_intro_v',3);I.classList.remove('on');I.innerHTML='';renderHome();if(!(hasAI()&&hasAz()))show('settings')};
+  const go=i=>{
+    const pg=pages[i];I.innerHTML='';
+    const sk=el('button','skip','ข้าม');sk.onclick=finish;I.append(sk);
+    const w=el('div','slide');w.style.width='100%';
+    const av=el('div','av');av.style.margin='0 auto 6px';av.innerHTML=kuiSvg();w.append(av);
+    const dots=el('div','dotsnav');pages.forEach((_,k)=>dots.append(el('i',k===i?'on':'')));w.append(dots);
+    w.append(el('h2','',pg.t),el('p','',pg.p));
+    if(pg.ex){const e=el('div','ex');e.innerHTML=pg.ex;w.append(e)}
+    if(pg.level){const sg=el('div','seg');sg.style.margin='8px auto 0';[['beginner','เริ่มต้น'],['intermediate','พอสื่อสารได้'],['advanced','ค่อนข้างดี']].forEach(([v,l])=>{const b=el('button',cfg.level===v?'on':'',l);b.onclick=()=>{cfg.level=v;LS.set('lumi_cfg',cfg);go(i)};sg.append(b)});w.append(sg)}
+    const bt=el('div','btns');bt.style.margin='16px auto 0';
+    if(i>0){const bk=el('button','btn g','ย้อนกลับ');bk.style.cssText='background:#ffffff1f;color:#fff';bk.onclick=()=>go(i-1);bt.append(bk)}
+    const n=el('button','btn a',i<pages.length-1?'ถัดไป':(hasAI()&&hasAz()?'เริ่มฝึกกับกุย':'ไปใส่ Key'));n.onclick=()=>i<pages.length-1?go(i+1):finish();bt.append(n);w.append(bt);
+    I.append(w);I.classList.add('on');
+    const st=w.querySelector('.av');st.classList.add('speaking');setTimeout(()=>st.classList.remove('speaking'),1200);
+  };
   go(0);
 }
-
-
+$('#introBtn').onclick=()=>onboard();
 /* ---------- transfer settings via QR ---------- */
 const XF=['provider','clKey','clModel','azKey','azRegion','gemKey','gemModel','level','voice','rate','goalMin','theme'];
 $('#qrBtn').onclick=()=>{readSet();
@@ -831,7 +894,7 @@ $('#qrBtn').onclick=()=>{readSet();
 };
 function importFromHash(){
   if(!location.hash.startsWith('#kk='))return false;
-  try{const o=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(4)))));XF.forEach(k=>{if(o[k]!=null)cfg[k]=o[k]});LS.set('lumi_cfg',cfg);LS.set('kk_onboarded',1);applyTheme();toast('รับการตั้งค่าจากเครื่องอื่นเรียบร้อยค่ะ',4000)}
+  try{const o=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(4)))));XF.forEach(k=>{if(o[k]!=null)cfg[k]=o[k]});LS.set('lumi_cfg',cfg);LS.set('kk_onboarded',1);LS.set('kk_intro_v',3);applyTheme();toast('รับการตั้งค่าจากเครื่องอื่นเรียบร้อยค่ะ',4000)}
   catch(e){toast('QR ไม่ถูกต้อง ลองสแกนใหม่ค่ะ')}
   history.replaceState(null,'',location.pathname);return true;
 }
@@ -839,7 +902,7 @@ const imported=importFromHash();
 
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 renderHome();
-if(!imported&&!LS.get('kk_onboarded',0))onboard();
+if(!imported&&LS.get('kk_intro_v',0)<3)onboard();
 }
 </script>
 </body>
