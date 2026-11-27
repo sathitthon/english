@@ -1,12 +1,12 @@
 {
-  "name": "Kru Kui English",
-  "short_name": "ครูกุย",
-  "description": "ครูกุย โค้ชพูดภาษาอังกฤษส่วนตัว",
+  "name": "Lekha Kui English",
+  "short_name": "เลขากุย",
+  "description": "เลขากุย แมวเลขาชวนฝึกพูดภาษาอังกฤษ",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f6f3ee",
+  "background_color": "#262b66",
   "theme_color": "#262b66",
   "lang": "th",
   "icons": [
