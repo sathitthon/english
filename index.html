@@ -329,6 +329,7 @@ label{display:block;font-weight:600;margin:14px 0 6px}
   <button class="btn g w" id="qrBtn">ส่งการตั้งค่าไปมือถือ (QR code)</button>
   <label>ข้อมูลในเครื่อง</label>
   <button class="btn g" id="clearAll">ล้างประวัติ สถิติ และคลังทวน</button>
+  <p class="mute" style="margin-top:18px">เวอร์ชัน 2.2</p>
 </section>
 </div>
 
@@ -430,7 +431,7 @@ function speak(text,rate){
 function speakBrowser(text,rate){return new Promise(res=>{try{const u=new SpeechSynthesisUtterance(text);u.lang=cfg.voice.slice(0,5);u.rate=rate||cfg.rate;u.onend=res;u.onerror=res;speechSynthesis.speak(u)}catch(e){res()}})}
 
 /* ---------- AI ---------- */
-function parseJSON(t){t=String(t).replace(/^\s*```(json)?/,'').replace(/```\s*$/,'').trim();try{return JSON.parse(t)}catch(e){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a)return JSON.parse(t.slice(a,b+1));throw new Error('AI ตอบกลับผิดรูปแบบ ลองใหม่อีกครั้ง')}}
+function parseJSON(t){t=String(t).replace(/^\s*```(json)?/,'').replace(/```\s*$/,'').trim();try{return JSON.parse(t)}catch(e){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a){try{return JSON.parse(t.slice(a,b+1))}catch(e2){}}throw new Error('AI ตอบกลับผิดรูปแบบ ลองใหม่อีกครั้ง')}}
 async function aiOnce(prompt){
   if(cfg.provider==='gemini'){
     if(!cfg.gemKey)throw new Error('ยังไม่ได้ใส่ Gemini Key ในหน้าตั้งค่า');
