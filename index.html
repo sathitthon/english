@@ -292,7 +292,143 @@ details.keys[open]{padding-bottom:14px}
 .prepsv .spk2{animation-delay:-1.1s}
 @keyframes spk{0%,100%{transform:scale(.3);opacity:0}50%{transform:scale(1);opacity:1}}
 .prep.done .pen,.prep.done .wl,.prep.done .fly{animation-play-state:paused}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+/* ===== v3.10.0 graphics ===== */
+/* page transitions (opacity only on chat so its sticky footer never jumps) */
+.view.on{animation:viewIn .3s cubic-bezier(.2,.8,.2,1)}
+#chat.view.on{animation-name:viewFade}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}}
+@keyframes viewFade{from{opacity:0}}
+/* Kui moods */
+.kui .head{transform-origin:100px 150px;transition:transform .35s ease}
+.kui .earL,.kui .earR{transform-box:fill-box;transform-origin:50% 100%}
+.listening .kui .earL{animation:earT 2.4s ease-in-out infinite}
+.listening .kui .earR{animation:earT 2.4s ease-in-out infinite .4s}
+@keyframes earT{0%,68%,100%{transform:rotate(0)}76%{transform:rotate(-8deg)}84%{transform:rotate(5deg)}}
+.kui .lid,.kui .qm,.kui .hsp{transition:opacity .25s}
+.happy .kui .lid{opacity:1}
+.happy .kui .eye{animation:none}
+.happy .kui .mouth{transform:scale(1.5,1.9)}
+.happy .kui .hsp{opacity:1}
+.happy .kui .hsp path{transform-box:fill-box;transform-origin:center;animation:spk 1.1s ease-in-out infinite}
+.happy .kui .hsp path:nth-child(2){animation-delay:-.4s}.happy .kui .hsp path:nth-child(3){animation-delay:-.8s}
+.happy .kui .head{animation:hop .45s ease 2}
+@keyframes hop{50%{transform:translateY(-6px)}}
+.confused .kui .head{animation:none;transform:rotate(-9deg)}
+.confused .kui .qm{opacity:1;animation:qm 1.1s ease-in-out infinite}
+@keyframes qm{50%{transform:translateY(-5px)}}
+.confused .kui .dots{opacity:0}
+/* mic level (real voice volume) */
+.mic::before{content:'';position:absolute;inset:0;border-radius:50%;background:#ff7a59;opacity:0;pointer-events:none;z-index:-1;transition:transform .08s linear,opacity .08s linear}
+.mic.rec.lv::before{opacity:calc(.16 + var(--lv,0)*.5);transform:scale(calc(1.06 + var(--lv,0)*.6))}
+.mic.rec.lv .wave i{animation:none;transform:scaleY(min(1,calc(.26 + var(--lv,0)*var(--k,1))));transition:transform .07s linear}
+.mic .wave i:nth-child(1){--k:.7}.mic .wave i:nth-child(2){--k:1.05}.mic .wave i:nth-child(3){--k:1.35}.mic .wave i:nth-child(4){--k:1}.mic .wave i:nth-child(5){--k:.75}
+/* scenario scenes behind Kui + props */
+.stage{position:relative;overflow:hidden}
+.stage>:not(.scbg){position:relative;z-index:1}
+.scbg{position:absolute;inset:0;z-index:0;pointer-events:none}
+.stage[data-sc]{background:linear-gradient(115deg,var(--card) 35%,color-mix(in srgb,var(--sct,#12b886) 18%,var(--card)))}
+.scbg svg{position:absolute;right:6px;top:50%;transform:translateY(-50%);height:90%;max-width:60%;opacity:.3}
+.voice .scbg svg{top:auto;bottom:10px;right:50%;transform:translateX(50%);height:auto;width:92%;max-width:520px;opacity:.22}
+.av{position:relative}
+.av .prop{position:absolute;right:-12%;bottom:-4%;width:48%;height:auto;overflow:visible;pointer-events:none}
+.av .prop:empty{display:none}
+.prop .stm path,.tod .stm path{animation:stm 2.4s ease-in-out infinite}
+.prop .stm path+path{animation-delay:-1.2s}
+@keyframes stm{0%{opacity:0;transform:translateY(5px)}50%{opacity:.9}100%{opacity:0;transform:translateY(-7px)}}
+/* home hero by time of day */
+.hero>:not(.tod){position:relative;z-index:1}
+.hero .tod{position:absolute;inset:0;z-index:0;pointer-events:none}
+.tod svg{width:100%;height:100%;display:block}
+#home .hero[data-tod]{color:#fff}
+#home .hero[data-tod=morning]{background:linear-gradient(160deg,#262b66 0%,#3b4192 58%,#e9845e 140%)}
+#home .hero[data-tod=day]{background:linear-gradient(160deg,#1f3f96 0%,#2f6fcf 70%,#74b9ef 145%)}
+#home .hero[data-tod=evening]{background:linear-gradient(160deg,#2d2463 0%,#7a3b78 62%,#f08c4a 140%)}
+#home .hero[data-tod=night]{background:linear-gradient(160deg,#0f122e 0%,#232866 100%)}
+.tod .cl{animation:cloud 9s ease-in-out infinite alternate}
+.tod .cl2{animation-duration:12s;animation-delay:-4s}
+@keyframes cloud{to{transform:translateX(22px)}}
+.tod .tw{transform-box:fill-box;transform-origin:center;animation:tw 2.6s ease-in-out infinite}
+.tod .tw:nth-child(2n){animation-delay:-.9s}.tod .tw:nth-child(3n){animation-delay:-1.7s}
+@keyframes tw{0%,100%{opacity:.25;transform:scale(.6)}50%{opacity:1;transform:scale(1)}}
+.tod .ray{transform-box:fill-box;transform-origin:center;animation:ray 18s linear infinite}
+@keyframes ray{to{transform:rotate(360deg)}}
+.tod .bird{animation:bird 7s ease-in-out infinite alternate}
+@keyframes bird{to{transform:translate(-26px,-8px)}}
+/* splash */
+#splash{position:fixed;inset:0;z-index:80;background:radial-gradient(circle at 50% 38%,#3b4192,#262b66 70%);color:#fff;display:flex;align-items:center;justify-content:center;transition:opacity .4s ease;animation:spAuto .4s ease 3.1s forwards}
+.nosp #splash{display:none}
+#splash.out{opacity:0;pointer-events:none}
+@keyframes spAuto{to{opacity:0;visibility:hidden}}
+.spw{display:flex;flex-direction:column;align-items:center;text-align:center;animation:spIn .55s cubic-bezier(.2,1.4,.4,1)}
+@keyframes spIn{from{opacity:0;transform:scale(.8) translateY(16px)}}
+.spav{position:relative;width:min(190px,46vw)}
+.spwv{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.spwv .arm{transform-origin:140px 178px;animation:waveArm .42s ease-in-out infinite alternate}
+@keyframes waveArm{from{transform:rotate(-16deg)}to{transform:rotate(14deg)}}
+.spw b{font:800 26px/1.1 Outfit,sans-serif;margin-top:14px}
+.spw span{opacity:.85;margin-top:4px;font-size:16px}
+.toast.top{bottom:auto;top:calc(16px + env(safe-area-inset-top))}
+/* AI-wait scenes: extra poses + inline (summary page) */
+.prep.inline{text-align:center;padding:6px 0 18px}
+.prepsv .bb{transform-box:fill-box;transform-origin:center;animation:bbPop 3.2s ease-in-out infinite}
+.prepsv .bb2{animation-delay:-1.6s}
+@keyframes bbPop{0%,100%{transform:scale(.3);opacity:0}14%,46%{transform:scale(1);opacity:1}60%{transform:scale(.3);opacity:0}}
+.prepsv .bulb{transform-box:fill-box;transform-origin:50% 100%;animation:bulb 1.6s ease-in-out infinite}
+@keyframes bulb{50%{transform:translateY(-4px) rotate(5deg)}}
+.prepsv .rays{animation:rays 1.6s ease-in-out infinite}
+@keyframes rays{0%,100%{opacity:.25}50%{opacity:1}}
+.prepsv .mag{animation:mag 3.4s ease-in-out infinite}
+@keyframes mag{0%,100%{transform:translate(-26px,2px)}50%{transform:translate(6px,-2px)}}
+.prepsv .ck{stroke-dasharray:1;stroke-dashoffset:1}
+.prepsv .ck1{animation:wl1 3.4s linear infinite}.prepsv .ck2{animation:wl2 3.4s linear infinite}.prepsv .ck3{animation:wl3 3.4s linear infinite}
+.prepsv .gb{transform-box:fill-box;transform-origin:50% 100%;animation:gb 2.6s ease-in-out infinite}
+.prepsv .gb2{animation-delay:-.7s}.prepsv .gb3{animation-delay:-1.4s}
+@keyframes gb{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1)}}
+.prepsv .stm path{animation:stm 2.4s ease-in-out infinite}
+.prepsv .stm path+path{animation-delay:-1.2s}
+/* celebration: confetti, score rings, count-up */
+.confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:70}
+.sring{position:relative;display:inline-grid;justify-items:center;gap:4px;min-width:0}
+.sring svg{width:72px;height:72px;display:block}
+.sring circle{fill:none;stroke-width:8}
+.sring .fg{transition:stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1)}
+.sring b{position:absolute;left:0;right:0;top:0;height:72px;display:grid;place-items:center;font:800 21px Outfit}
+.sring span{font-size:12px;color:var(--mute);text-align:center;line-height:1.25}
+.sring.big svg{width:136px;height:136px}
+.sring.big b{height:136px;font-size:42px}
+.rings{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px;justify-items:center}
+.rings .sring svg{width:64px;height:64px}.rings .sring b{height:64px;font-size:19px}
+.lessonEnd{display:flex;align-items:center;justify-content:center;gap:6px;margin:6px 0 4px}
+.lessonEnd .endKui{width:104px;flex:none}
+.lessonEnd+h3{text-align:center;margin:8px 0 2px;font-size:19px}
+.lessonEnd+h3+p{text-align:center;margin:0 0 14px}
+.scores.wow .sco:first-child{background:#fff3c4;border-color:#f4b400;color:#5a3d00;font-weight:700;animation:wow .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes wow{0%{transform:scale(.6)}100%{transform:scale(1)}}
+/* progress: practice calendar, streak flame, new badge pop */
+.calTop{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.calTop b{font:800 20px Outfit,"IBM Plex Sans Thai";display:block}
+.flame{width:40px;height:46px;flex:none;filter:grayscale(1);opacity:.45}
+.flame.on{filter:none;opacity:1}
+.flame svg{width:100%;height:100%;display:block;overflow:visible}
+.flame.on .f1,.flame.on .f2{transform-box:fill-box;transform-origin:50% 100%;animation:flk 1s ease-in-out infinite alternate}
+.flame.on .f2{animation-duration:.7s;animation-direction:alternate-reverse}
+@keyframes flk{from{transform:scale(1) skewX(0)}to{transform:scale(.93,1.08) skewX(3deg)}}
+.flame.mini{display:inline-block;width:16px;height:19px;vertical-align:-2px;margin-right:3px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal i{display:block;aspect-ratio:1.2;border-radius:8px;background:var(--soft);font-style:normal}
+.cal i.dw{background:none;aspect-ratio:auto;text-align:center;font-size:11.5px;color:var(--mute);line-height:1.2}
+.cal i.l1{background:color-mix(in srgb,var(--good) 32%,var(--soft))}
+.cal i.l2{background:color-mix(in srgb,var(--good) 62%,var(--soft))}
+.cal i.l3{background:var(--good)}
+.cal i.td{outline:2px solid var(--acc);outline-offset:1px}
+.cal i.fu{opacity:.35}
+.calLg{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:10px;font-size:11.5px;color:var(--mute)}
+.calLg i{width:12px;height:12px;border-radius:4px;display:inline-block;background:var(--soft)}
+.calLg i.l1{background:color-mix(in srgb,var(--good) 32%,var(--soft))}.calLg i.l2{background:color-mix(in srgb,var(--good) 62%,var(--soft))}.calLg i.l3{background:var(--good)}
+.bdg.new .md{animation:bdgPop .9s cubic-bezier(.2,1.6,.4,1) both,bdgGlow 1.6s ease .9s 2}
+@keyframes bdgPop{0%{transform:scale(0) rotate(-30deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes bdgGlow{50%{box-shadow:0 0 0 10px #f4b40033,0 4px 12px #f4b40055}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -309,8 +445,8 @@ details.keys[open]{padding-bottom:14px}
       <rect x="66" y="146" width="68" height="11" rx="5.5" fill="#1fcf5a"/>
       <circle cx="100" cy="162" r="6" fill="#ffd54a" stroke="#c99a00" stroke-width="1.5"/>
       <g class="head">
-        <path d="M44 84L52 20l42 34z" fill="#2f241d"/><path d="M56 70l3-34 22 20z" fill="#f4a7b4"/>
-        <path d="M156 84l-8-64-42 34z" fill="#f28a2e"/><path d="M144 70l-3-34-22 20z" fill="#f4a7b4"/>
+        <g class="earL"><path d="M44 84L52 20l42 34z" fill="#2f241d"/><path d="M56 70l3-34 22 20z" fill="#f4a7b4"/></g>
+        <g class="earR"><path d="M156 84l-8-64-42 34z" fill="#f28a2e"/><path d="M144 70l-3-34-22 20z" fill="#f4a7b4"/></g>
         <ellipse cx="100" cy="102" rx="62" ry="54" fill="#fff"/>
         <g clip-path="url(#kuiFace)">
           <path d="M30 40h66c-1 18-3 34-6 48-14 2-32 10-60 24z" fill="#2f241d"/>
@@ -321,15 +457,21 @@ details.keys[open]{padding-bottom:14px}
         <g stroke="#9a8f86" stroke-width="1.6" stroke-linecap="round"><path d="M70 120l-30-4M70 126l-30 4M130 120l30-4M130 126l30 4"/></g>
         <g class="eye"><ellipse cx="77" cy="98" rx="12" ry="13" fill="#2fd05a" stroke="#1a3d22" stroke-width="2"/><ellipse cx="77" cy="98" rx="3.6" ry="10" fill="#111"/><circle cx="81" cy="93" r="2.6" fill="#fff"/></g>
         <g class="eye"><ellipse cx="123" cy="98" rx="12" ry="13" fill="#2fd05a" stroke="#1a3d22" stroke-width="2"/><ellipse cx="123" cy="98" rx="3.6" ry="10" fill="#111"/><circle cx="127" cy="93" r="2.6" fill="#fff"/></g>
+        <g class="lid" opacity="0"><path d="M61 103Q77 91 93 103V115H61Z" fill="#fff"/><path d="M107 103Q123 91 139 103V115H107Z" fill="#fff"/><path d="M64 103q13-10 26 0M110 103q13-10 26 0" stroke="#1a3d22" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>
         <ellipse cx="62" cy="124" rx="8" ry="4.5" fill="#ff8fa355"/><ellipse cx="138" cy="124" rx="8" ry="4.5" fill="#ff8fa355"/>
         <path d="M92 114q8-5 16 0l-8 8z" fill="#f48fab"/>
         <ellipse class="mouth" cx="100" cy="132" rx="6" ry="4" fill="#8a2f3e"/>
         <path d="M100 122v4m0 0q-6 6-12 2m12-2q6 6 12 2" stroke="#2f241d" stroke-width="2.2" fill="none" stroke-linecap="round"/>
       </g>
       <g class="dots" fill="#1fcf5a"><circle cx="164" cy="40" r="5"/><circle cx="178" cy="30" r="5"/><circle cx="192" cy="20" r="5"/></g>
+      <text class="qm" x="166" y="54" opacity="0" aria-hidden="true" font-size="42" font-weight="800" fill="#4c6ef5" font-family="Outfit,system-ui,sans-serif">?</text>
+      <g class="hsp" opacity="0" fill="#ffd54a"><path d="M26 44l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M176 26l2.4 6 6 2.4-6 2.4-2.4 6-2.4-6-6-2.4 6-2.4z"/><path d="M186 92l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g>
     </symbol>
   </defs>
 </svg>
+<script>try{if(sessionStorage.getItem('kk_sp'))document.documentElement.classList.add('nosp');else sessionStorage.setItem('kk_sp','1')}catch(e){}</script>
+<div id="splash" aria-hidden="true"><div class="spw"><div class="spav"><svg class="kui"><use href="#kru"/></svg><svg class="spwv" viewBox="0 0 200 200"><g class="arm"><path d="M140 178L164 128" stroke="#f28a2e" stroke-width="20" stroke-linecap="round"/><path d="M146 166l12-26" stroke="#2f241d" stroke-width="5" stroke-linecap="round" opacity=".55"/><circle cx="166" cy="122" r="13" fill="#fff" stroke="#e2d8cc" stroke-width="2"/></g></svg></div><b>Kru Kui English</b><span>Hello!</span></div></div>
+<script>setTimeout(function(){var s=document.getElementById('splash');if(s&&s.parentNode)s.parentNode.removeChild(s)},3600)</script>
 <div class="app" id="app">
 
 <!-- HOME -->
@@ -340,9 +482,9 @@ details.keys[open]{padding-bottom:14px}
     <button class="ib" id="goSet" aria-label="ตั้งค่า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
   </div>
   <div class="talkwrap"><button class="talkbig" id="talkBtn" aria-label="Let's talk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg><b>Let's talk</b></button><small>คุยกับครูกุยได้เลย ไม่ต้องเลือกหัวข้อ</small></div>
-  <div class="hero">
+  <div class="hero" id="hero"><div class="tod" id="tod" aria-hidden="true"></div>
     <div><h3 id="heroT">พร้อมฝึกพูดวันนี้ไหมคะ</h3><p id="heroP">บทเรียนวันนี้ 5 ประโยค ปรับตามจุดอ่อนของคุณ</p><button class="btn" id="lessonBtn">เริ่มบทเรียนวันนี้</button></div>
-    <div class="av"><svg class="kui"><use href="#kru"/></svg></div>
+    <div class="av"><svg class="kui"><use href="#kru"/></svg><svg class="prop" id="heroProp" viewBox="0 0 60 60" aria-hidden="true"></svg></div>
   </div>
   <button class="btn a w" id="installBtn" hidden style="margin-top:12px">ติดตั้งแอปครูกุยลงเครื่อง</button>
   <div id="setupBanner" class="banner" hidden>ยังไม่ได้ใส่ Key ค่ะ กดรูปเฟืองมุมขวาบนเพื่อใส่ Claude API Key และ Azure Key</div>
@@ -370,8 +512,8 @@ details.keys[open]{padding-bottom:14px}
     <button class="ib" id="voiceBtn" aria-label="โหมดเสียงเต็มจอ" title="โหมดเสียง"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6M8 6v12M12 3v18M16 7v10M20 10v4"/></svg></button>
     <button class="btn g" id="endBtn">จบ</button>
   </div>
-  <div class="stage" id="stage">
-    <div class="av"><svg class="kui"><use href="#kru"/></svg></div>
+  <div class="stage" id="stage"><div class="scbg" id="scBg" aria-hidden="true"></div>
+    <div class="av"><svg class="kui"><use href="#kru"/></svg><svg class="prop" id="kuiProp" viewBox="0 0 60 60" aria-hidden="true"></svg></div>
     <div><div class="st" id="stageSt">ครูกุยพร้อมคุยแล้ว</div><div class="modes" id="modeTags"></div><div class="cap" id="stageCap"></div>
       <div class="tools" id="voiceTools" hidden><button class="chip" id="capToggle">ซ่อนข้อความ (ฝึกฟัง)</button><button class="chip" id="replayBtn">ฟังอีกครั้ง</button></div></div>
   </div>
@@ -420,6 +562,8 @@ details.keys[open]{padding-bottom:14px}
 <section class="view" id="progress">
   <div class="top"><h1>พัฒนาการ<small>ข้อมูลเก็บในเครื่องนี้เท่านั้น</small></h1></div>
   <div class="card"><b>คะแนนย้อนหลัง</b><svg class="chart" id="chart" viewBox="0 0 320 150" preserveAspectRatio="none"></svg><div class="legend"><span><i style="background:var(--acc)"></i>ออกเสียง</span><span><i style="background:var(--pri)"></i>ไวยากรณ์</span><span><i style="background:var(--good)"></i>ความคล่อง</span></div></div>
+  <h2>วันที่ฝึก</h2>
+  <div class="card" id="calCard"></div>
   <h2>เสียงที่ยังพลาดบ่อย</h2>
   <div class="card" id="weakSounds"></div>
   <h2>ไวยากรณ์ที่ผิดซ้ำ</h2>
@@ -498,7 +642,7 @@ details.keys[open]{padding-bottom:14px}
   <div id="azBenchOut"></div>
   <label>ข้อมูลในเครื่อง</label>
   <button class="btn g" id="clearAll">ล้างประวัติ สถิติ และคลังทวน</button>
-  <p class="mute" style="margin-top:18px">เวอร์ชัน 3.9.11</p>
+  <p class="mute" style="margin-top:18px">เวอร์ชัน 3.10.0</p>
 </section>
 </div>
 
@@ -530,7 +674,7 @@ if(!cfg.m38){if(+cfg.hfPause===1.5)cfg.hfPause=0.8;cfg.m38=1;LS.set('lumi_cfg',c
 /* v3.8.9: hands-free thinking time is now 3 levels (1.5 / 3 / 5 s); the old 0.8 s default left no time to think */
 if(!cfg.m389){cfg.hfPause=3;cfg.m389=1;LS.set('lumi_cfg',cfg)}if(!cfg.m394){cfg.dbg='';cfg.m394=1;LS.set('lumi_cfg',cfg)}if(!cfg.m395){cfg.vs=cfg.slow?'s':(+cfg.rate>=1.1?'f':'n');cfg.m395=1}{const R={s:0.75,n:0.95,f:1.15};if(!R[cfg.vs])cfg.vs='n';cfg.rate=R[cfg.vs];cfg.slow=cfg.vs==='s';LS.set('lumi_cfg',cfg)}
 const HF_LV=[1.5,3,5];const hfLv=v=>HF_LV.reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a);
-const DICT={"ฟังไว (ตรวจระดับคำ) ไม่มีรายการคำ":"Fast (word scores), no phrase list","ละเอียด (หน่วยเสียง + จังหวะ) ไม่มีรายการคำ":"Detailed (sounds + rhythm), no phrase list","ทดสอบ: ถอดเสียงอย่างเดียว ไม่มีคะแนน":"Test: transcription only, no scores","เครื่องหน่วง":"Device stall","ถอดเสียงอย่างเดียว":"transcription only","ทดสอบความเร็ว Azure":"Azure speed test","แอปให้ Azure สร้างเสียงพูดอังกฤษประมาณ 15 วิ แล้วป้อนกลับเข้าไปด้วยความเร็วเท่าคนพูดจริง ทดสอบ 3 แบบ ใช้เวลาประมาณ 1 นาที (ใช้โควตาฟรีประมาณ 1 นาทีเสียง)":"The app has Azure create about 15 s of English speech, then feeds it back at real speaking speed with 3 settings. Takes about 1 minute (uses about 1 minute of free quota).","เริ่มทดสอบความเร็ว Azure":"Start Azure speed test","กำลังสร้างเสียงตัวอย่าง...":"Creating sample speech...","สร้างเสียงตัวอย่างไม่สำเร็จ":"Couldn't create the sample speech","เสียงตัวอย่างยาว ":"Sample length ","ถอดเสียง + รายการคำพิเศษ":"Transcription + phrase list","ฟังไว (ตรวจระดับคำ)":"Fast (word scores)","ละเอียด (แบบที่ใช้ตอนคุย)":"Detailed (current chat setting)","กำลังทดสอบ...":"testing...","Azure ตามหลังสูงสุด":"Azure behind (max)","หลังเสียงจบรอผลสุดท้าย":"final after audio end","คำ":"words","ถ้าค่า \"ตามหลัง\" ไม่ถึง 1–2 วิ ถือว่าปกติ":"Under 1–2 s \"behind\" is normal","การฟังระหว่างคุย":"Listening during chat","ละเอียด: ตรวจหน่วยเสียง + จังหวะ":"Detailed: sounds + rhythm","ฟังไว: ตรวจระดับคำ ไม่ตรวจจังหวะ":"Fast: word scores only, no rhythm","หน้า \"ฝึกพูดตาม\" ตรวจละเอียดเสมอ":"\"Repeat after Kui\" always uses the detailed check","Azure ตามหลัง":"Azure behind","ส่งเสียงตามหลัง":"Upload behind","ฟังไว":"fast","Azure ส่งคะแนนไม่ทัน ลองพูดอีกครั้งแล้วรอสักครู่ก่อนกดตรวจค่ะ":"Azure didn't send the score in time — try again and pause a moment before tapping Check","กดหยุด/ครบเวลารอ":"Stop / pause reached","0.5 วินาที (ไวมาก)":"0.5 seconds (very quick)","0.8 วินาที (แนะนำ)":"0.8 seconds (recommended)","1 วินาที":"1 second","จับเวลาแต่ละขั้น (ตรวจความช้า)":"Step timing (find what's slow)","เปิด: แสดงเวลาใต้คำตอบของกุย":"On: show timing under Kui's replies","นับจากตอนคุณหยุดพูด (วินาที) · 10 รอบล่าสุด":"Counted from when you stopped talking (seconds) · last 10 turns","ล้างข้อมูลจับเวลา":"Clear timing data","วิ":"s","Azure ตัดประโยค":"Azure final","ปิดไมค์ได้ข้อความ":"Mic closed","ส่งให้ AI":"Sent to AI","AI ตอบ":"AI replied","เสียงกุยเริ่ม":"Kui's voice starts","ผลตรวจประโยค":"Correction ready","ยังไม่มีข้อมูล ลองคุยกับครูกุยก่อนค่ะ":"No data yet — chat with Kui first","(ขึ้นต้นด้วย sk-ant-)": "(starts with sk-ant-)", "1 วินาที (ไว)": "1 second (quick)", "1.5 วินาที": "1.5 seconds", "2 วินาที": "2 seconds", "3 วินาที (คิดนานได้)": "3 seconds (time to think)", "Aria (อเมริกัน หญิง)": "Aria (US, female)", "Gemini API Key (ไม่บังคับ)": "Gemini API Key (optional)", "Guy (อเมริกัน ชาย)": "Guy (US, male)", "Jenny (อเมริกัน หญิง)": "Jenny (US, female)", "Ryan (อังกฤษ ชาย)": "Ryan (UK, male)", "Sonia (อังกฤษ หญิง)": "Sonia (UK, female)", "Key เก็บในเครื่องนี้ และส่งไปเฉพาะผู้ให้บริการนั้น ๆ (Anthropic, Microsoft, Google)": "Keys stay on this device and are only sent to their own provider (Anthropic, Microsoft, Google).", "กลับหน้าแรก": "Back to home", "ข้อมูลเก็บในเครื่องนี้เท่านั้น": "Stored on this device only", "ข้อมูลในเครื่อง": "Data on this device", "คลังทวน": "Review", "ความคล่อง": "Fluency", "ความเร็วเสียงพูด:": "Speaking speed:", "Key และสมอง AI": "Keys & AI brain", "ใส่ Key ครบแล้ว ✓": "Keys added ✓", "ยังใส่ Key ไม่ครบ": "Keys missing", "โควตาฟรี Azure เดือนนี้": "Azure free quota this month", "ฟังเสียง (เวลาไมค์เปิด)": "Listening (mic-on time)", "เสียงพูดของกุย": "Kui's voice", "ชม.": "h", "นาที": "min", "ตัวอักษร": "chars", "ใช้โควตาฟรี Azure เดือนนี้ไปแล้วเกิน 80% ดูได้ที่หน้าตั้งค่าค่ะ": "Over 80% of this month's free Azure quota used — see Settings", "นับเฉพาะในเครื่องนี้ ถ้าใช้หลายเครื่องตัวเลขจริงจะมากกว่านี้ · โหมดไทยปนนับเวลาไมค์ 2 เท่า (ฟัง 2 ภาษาพร้อมกัน) · ครบโควตาแล้ว Azure จะหยุดทำงานจนขึ้นเดือนใหม่ ไม่ตัดเงินค่ะ": "Counted on this device only — real use is higher if you use several devices · Thai-mix counts mic time twice (listens in 2 languages) · When the quota runs out Azure just stops until next month; you are not charged.", "ความเร็วเสียงพูด": "Speaking speed", "ช้า 0.75x": "Slow 0.75x", "ปกติ 0.95x (แนะนำ)": "Normal 0.95x (recommended)", "เร็ว 1.15x": "Fast 1.15x", "เร็ว": "Fast", "พูดเร็ว": "Fast voice", "กุยจะพูดเร็วขึ้นค่ะ": "Kui will speak faster", "คะแนนย้อนหลัง": "Score history", "คุยตามสถานการณ์": "Role-play scenarios", "ค่อนข้างดี": "Advanced", "จบ": "End", "ซ่อนข้อความ (ฝึกฟัง)": "Hide text (listening)", "ดูหน้าแนะนำครูกุยอีกครั้ง": "Show Kui's intro again", "ตั้งค่า": "Settings", "ทดสอบ AI": "Test AI", "ทดสอบเสียง": "Test voice", "ธีม": "Theme", "บทสนทนา": "Chats", "บทเรียนวันนี้": "Today's lesson", "บทเรียนวันนี้ 5 ประโยค ปรับตามจุดอ่อนของคุณ": "5 sentences picked for your weak spots", "บันทึก": "Save", "ประวัติบทสนทนา": "Chat history", "ฝึกคำสั้น ๆ ที่มีเสียงที่คุณออกเพี้ยนบ่อย": "Short words with the sounds you often miss", "ฝึกประโยคของคุณเอง": "Practise your own sentence", "ฝึกประโยคนี้": "Practise this sentence", "ฝึกพูด": "Practice", "ฝึกเสียงที่ยังอ่อน": "Sound drills", "พร้อมฝึกพูดวันนี้ไหมคะ": "Ready to practise today?", "พอสื่อสารได้": "Intermediate", "พัฒนาการ": "Progress", "พิมพ์ภาษาอังกฤษที่อยากพูดให้คล่อง แล้วฝึกออกเสียง": "Type an English sentence you want to say smoothly, then practise it.", "พิมพ์แทน": "Type", "พูดไม่ออก": "Help me", "ฟังอีกครั้ง": "Replay", "มืด": "Dark", "ยังไม่ได้ใส่ Key ค่ะ กดรูปเฟืองมุมขวาบนเพื่อใส่ Claude API Key และ Azure Key": "No keys yet. Tap the gear (top right) to add your Claude API key and Azure key.", "ระดับภาษาอังกฤษ": "English level", "ล้างประวัติ สถิติ และคลังทวน": "Clear history, stats and review list", "วันติดกัน": "day streak", "สมองของครูกุย (AI)": "Kui's brain (AI)", "สรุปบทสนทนา": "Chat summary", "สว่าง": "Light", "ส่งการตั้งค่าไปมือถือ (QR code)": "Send settings to phone (QR code)", "หน้าหลัก": "Home", "หรือกำหนดหัวข้อเอง": "Or pick your own topic", "ออกเสียง": "Pronunciation", "ออกเสียงล่าสุด": "last pronunciation", "อัตโนมัติ": "Auto", "เป้าหมายฝึกต่อวัน (นาที)": "Daily goal (minutes)", "เริ่ม": "Go", "เริ่มต้น": "Beginner", "เริ่มบทเรียน": "Start lesson", "เริ่มบทเรียนวันนี้": "Start today's lesson", "ครูกุย English": "Kru Kui English", "ครูกุยกำลังช่วยคุณฝึก": "Kui is helping you with", "ครูกุยพร้อมคุยแล้ว": "Kui is ready to chat", "ครูกุยเลือก 5 ประโยคจากเสียงและไวยากรณ์ที่คุณยังพลาดบ่อย": "Kui picks 5 sentences based on the sounds and grammar you often miss.", "เลือกวิธีฝึกที่ต้องการ": "Choose how to practise", "เสียงของครูกุย": "Kui's voice", "เสียงที่ยังพลาดบ่อย": "Sounds to work on", "เหรียญรางวัล": "Badges", "แตะคำสีแดงเพื่อดูวิธีออกเสียง": "Tap red words for pronunciation tips", "ครูแมวสามสีจาก PD15 ชวนฝึกพูดอังกฤษ": "Your calico cat teacher from PD15", "โหมดคุยต่อเนื่อง: เงียบนานเท่าไหร่ถึงให้กุยตอบ": "Hands-free: pause length before Kui replies", "สั้น 1.5 วินาที (พูดคล่องแล้ว)": "Short 1.5 s (for fluent speakers)", "กลาง 3 วินาที (แนะนำ)": "Medium 3 s (recommended)", "นาน 5 วินาที (คิดนานได้)": "Long 5 s (time to think)", "เวลาคิด": "Think time", "สั้น": "Short", "กลาง": "Medium", "นาน": "Long", "กุยจะรอให้คุณเงียบ ": "Kui waits for ", " วินาทีก่อนตอบค่ะ": " s of silence before replying", "พูดได้เลย หยุดคิดได้ ": "Speak now — you can pause up to ", " วินาที แล้วกุยจะตอบเองค่ะ": " s, then Kui replies", "ใช้ในเครื่องอื่น": "Use on another device", "ไวยากรณ์": "Grammar", "ไวยากรณ์ที่ผิดซ้ำ": "Repeated grammar mistakes", "กดพูด": "Tap to talk", "กลับ": "Back", "เช่น คุยเรื่องฟุตบอล ต่อราคาร้านค้า": "e.g. football, bargaining at a shop", "โหมดเสียง": "Voice mode", "โหมดเสียงเต็มจอ": "Full-screen voice mode", " ครั้ง": " times", " คะแนน": " pts", " ประโยค": " sentences", " พร้อมฝึกพูดไหมคะ": " Ready to practise?", " ลองตรวจชื่อ Model": " — check the model name", "\"I need someone to <b>ซ่อม</b> the <b>แอร์</b>\"<br>→ I need someone to <b>repair</b> the <b>air conditioner</b>.": "\"I need someone to <b>ซ่อม</b> the <b>แอร์</b>\"<br>→ I need someone to <b>repair</b> the <b>air conditioner</b>.", "/ ครบแล้วค่ะ": "/ done!", "AI ตอบกลับผิดรูปแบบ ลองใหม่อีกครั้ง": "The AI reply was malformed. Please try again.", "Claude API Key ไม่ถูกต้อง": "Claude API key is invalid", "Key หรือ Region ไม่ถูกต้อง": "Key or region is wrong", "QR code การตั้งค่า": "Settings QR code", "QR นี้มี Key ของคุณอยู่ อย่าแคปหน้าจอหรือส่งให้คนอื่น และปิดหน้านี้เมื่อสแกนเสร็จ": "This QR contains your keys. Don't screenshot or share it, and close it after scanning.", "QR ไม่ถูกต้อง ลองสแกนใหม่ค่ะ": "Invalid QR. Please scan again.", "กดแล้วพูด": "Tap & speak", "กดไมค์แล้วพูดอังกฤษ กุยจะแก้ประโยคให้เป็นแบบเจ้าของภาษา และให้คะแนนการออกเสียงทีละคำ คำไหนเป็นสีแดง แตะดูวิธีออกเสียงได้ค่ะ": "Tap the mic and speak English. Kui rewrites your sentence the way a native speaker would and scores every word. Tap any red word to see how to say it.", "กริยาให้ตรงกับประธาน": "Subject-verb agreement", "กลับมาใช้โหมดอังกฤษ ให้คะแนนออกเสียงตามปกติ": "Back to English mode with pronunciation scores.", "การตั้งคำถาม": "Question forms", "การออกเสียง": "Pronunciation", "การเรียงคำ": "Word order", "การเลือกคำ": "Word choice", "กาลของกริยา (tense)": "Verb tense", "กำลังคิด...": "Thinking...", "กำลังตรวจ...": "Checking...", "กำลังตรวจประโยค...": "Checking your sentence...", "กำลังทดสอบ AI...": "Testing AI...", "กำลังทดสอบเสียง Azure...": "Testing Azure voice...", "กำลังประมวลผล...": "Processing...", "กุยจะจำเสียงและไวยากรณ์ที่พลาดบ่อย แล้วจัดบทเรียนวันละ 5 ประโยคให้ตรงจุด ข้อมูลทั้งหมดเก็บในเครื่องนี้เท่านั้นค่ะ": "Kui remembers the sounds and grammar you often miss and builds a 5-sentence lesson for you every day. Everything stays on this device.", "กุยได้ยินว่า": "Kui heard", "ข้าม": "Skip", "ข้ามไปก่อน": "Skip for now", "ครบถ้วน": "Completeness", "คล่อง": "Fluency", "ควรพัฒนา": "To improve", "ควรพูดว่า": "Better", "ความถูกต้อง": "Accuracy", "คะแนนความถูกต้องของคำนี้ (เต็ม 100)": "Accuracy score for this word (out of 100)", "คะแนนออกเสียงเฉลี่ยของบทเรียนวันนี้ เก่งมากค่ะ": "Your average pronunciation score today. Great job!", "คำถัดไป": "Next word", "คำที่ควรฝึกออกเสียง": "Words to practise", "คำที่นึกไม่ออก: ": "Words you couldn't recall: ", "คำนำหน้านาม a/an/the": "Articles a/an/the", "คำนี้ออกเสียงผิด ดูหน่วยเสียงสีแดงด้านล่าง": "Mispronounced. Check the red sounds below.", "คำนี้ไม่ได้พูด (ตกหล่น)": "This word was skipped", "คำบุพบท in/on/at": "Prepositions in/on/at", "คำศัพท์": "Vocabulary", "คำศัพท์น่าใช้": "Useful words", "คำสรรพนาม": "Pronouns", "คุณหมายถึง (ภาษาอังกฤษเต็มประโยค)": "You meant (full English sentence)", "คุยครบ 10 ครั้ง": "10 chats", "คุยครบ 50 ครั้ง": "50 chats", "คุยครั้งแรก": "First chat", "คุยต่อเนื่อง: ปิด": "Hands-free: off", "คุยต่อเนื่อง: เปิด": "Hands-free: on", "คุยอิสระ": "Free talk", "คุยกับครูกุยได้เลย ไม่ต้องเลือกหัวข้อ": "Chat with Kui right away, no topic needed", "คุยเล่นทั่วไป": "Small talk", "จบบทเรียนแล้ว": "Lesson complete", "จังหวะ": "Rhythm", "จังหวะ/น้ำเสียง": "Rhythm/intonation", "จุดเด่น": "Strengths", "ช่อง Azure Key มี Claude Key อยู่ ตรวจหน้าตั้งค่าค่ะ": "The Azure key field has a Claude key in it. Please check Settings.", "ช่อง Azure Key มี Claude Key อยู่ ใส่ KEY 1 จาก Azure แทนค่ะ": "The Azure key field has a Claude key. Paste KEY 1 from Azure instead.", "ดูผลบทเรียน": "See results", "ตรวจไม่สำเร็จ: ": "Check failed: ", "ตอบคำถามสัมภาษณ์": "Answer interview questions", "ตอบคำถามเรื่องห้องพัก": "Answer questions about rooms", "ตอบยังไงดี": "Ideas", "ตัวอย่างคำตอบ": "Example answers", "ติดกัน 3 วัน": "3-day streak", "ติดกัน 30 วัน": "30-day streak", "ติดกัน 7 วัน": "7-day streak", "ถัดไป": "Next", "ถึงตาคุณพูดแล้ว กดไมค์ได้เลย": "Your turn — tap the mic", "ถ้ากุยฟังผิด อาจเพราะคำนี้ยังไม่ชัด: ": "If Kui misheard, these words may be unclear: ", "ถ้าได้ยินเสียง แสดงว่าใช้ได้ค่ะ": "If you heard Kui, it works!", "ทำความรู้จักเพื่อนใหม่": "Meet someone new", "ทิ้งประโยคนั้นแล้ว พูดใหม่ได้เลยค่ะ": "Removed. Say it again.", "นึกคำไม่ออก พูดไทยแทรกได้": "Stuck? Mix in Thai", "บทเรียนวันนี้ ": "Today's lesson ", "บันทึกแล้วค่ะ": "Saved!", "ประชุมงาน": "Work meeting", "ประวัติ สถิติ จุดอ่อน และคลังทวนจะหายทั้งหมด (Key ยังอยู่)": "History, stats, weak spots and review list will be deleted (keys stay).", "ประโยคถัดไป": "Next sentence", "ประโยคที่ควรแก้": "Sentences to fix", "ประโยคนี้ถูกต้องแล้วค่ะ": "Perfect sentence!", "ปิด": "Close", "ปิดคุยต่อเนื่องแล้ว กลับมากดไมค์ทีละครั้งค่ะ": "Hands-free off. Tap the mic each time.", "ผู้เช่าต่างชาติ": "Foreign tenant", "ผ่านค่ะ เยี่ยมมาก": "Passed — excellent!", "ฝึกคำนี้": "Practise word", "ฝึกคุยสัก 2-3 ครั้ง ครูกุยจะเริ่มจับจุดที่ควรฝึกให้ค่ะ": "Chat 2–3 times and Kui will start spotting what to work on.", "ฝึกพูดตาม": "Repeat after Kui", "ฝึกพูดประโยคนี้": "Practise this", "ฝึกเสียง /": "Sound drill /", "พร้อมไปต่อแล้วค่ะ": "Ready to continue", "พลาด ": "missed ", "พหูพจน์ (-s)": "Plurals (-s)", "พิมพ์จะตรวจแค่ไวยากรณ์ ไม่ได้ตรวจการออกเสียงค่ะ": "Typed answers get a grammar check only, no pronunciation score.", "พิมพ์ประโยคก่อนค่ะ": "Type a sentence first", "พิมพ์ภาษาอังกฤษ": "Type in English", "พิมพ์หัวข้อก่อนค่ะ": "Type a topic first", "พูดจบแล้ว กดตรวจ": "Done — check", "พูดประโยคเต็ม": "Say full sentence", "พูดประโยคเต็ม: ": "Full sentence: ", "พูดประโยคเต็มก่อนไปต่อ": "Say the full sentence first", "พูดประโยคเต็มตามกุยได้เลยค่ะ": "Now say the full sentence after Kui", "พูดประโยคเต็มหรือกด \"ข้ามไปก่อน\" ก่อนค่ะ": "Say the full sentence or tap \"Skip for now\" first", "พูดอังกฤษแล้วใช้คำไทยแทรกตรงที่นึกไม่ออกได้เลย (รอบนี้จะไม่ให้คะแนนออกเสียง)": "Speak English and drop in Thai words when you're stuck (no pronunciation score in this mode).", "พูดอีกครั้ง": "Try again", "พูดใหม่": "Redo", "พูดใหม่ได้เลยค่ะ": "Go ahead, say it again", "พูดได้เลย กุยแก้ให้": "Just talk — Kui fixes it", "พูดได้เลย พูดจบแล้วกดไมค์อีกครั้งค่ะ": "Speak now, tap the mic again when done", "พูดได้เลย หยุดสักครู่แล้วกุยจะตอบเองค่ะ": "Speak now — pause and Kui will reply", "พูดไม่ออก? บอกเป็นภาษาไทย": "Stuck? Say it in Thai", "ฟัง": "Listen", "ฟังช้า": "Slow", "ฟังตัวอย่าง": "Listen", "ฟังเสียงที่ถูก": "Hear it", "ยังเก็บข้อมูลไม่พอ ฝึกพูดผ่านไมค์อีกสักหน่อยค่ะ": "Not enough data yet — practise with the mic a bit more.", "ยังไม่พบจุดที่ผิดซ้ำค่ะ": "No repeated mistakes yet.", "ยังไม่มี Azure Key ใช้เสียงเครื่องแทน": "No Azure key — using the device voice", "ยังไม่มี Key ในเครื่องนี้ค่ะ": "No keys on this device yet", "ยังไม่มีประวัติค่ะ": "No history yet", "ยังไม่มีประโยคในคลังค่ะ ตอนคุยกับครูกุย ถ้าประโยคไหนถูกแก้ ให้กด \"เก็บไว้ทวน\"": "Nothing saved yet. When Kui corrects a sentence, tap \"Save\" to keep it here.", "ยังไม่ได้ใส่ Azure Key ในหน้าตั้งค่า": "No Azure key in Settings", "ยังไม่ได้ใส่ Claude API Key ในหน้าตั้งค่า": "No Claude API key in Settings", "ยังไม่ได้ใส่ Gemini Key ในหน้าตั้งค่า": "No Gemini key in Settings", "ยิ่งฝึก กุยยิ่งรู้ใจ": "The more you practise, the better Kui knows you", "ย้อนกลับ": "Back", "ย้าย Claude Key ไปช่องที่ถูกต้องให้แล้ว ใส่ Azure Key อีกครั้งค่ะ": "Moved the Claude key to the right field. Please add your Azure key again.", "รอกุยตอบเสร็จก่อนค่ะ": "Wait for Kui to finish", "รอครูกุยตอบก่อนค่ะ": "Wait for Kui to reply", "ระดับภาษาอังกฤษของคุณ": "Your English level", "รับการตั้งค่าจากเครื่องอื่นเรียบร้อยค่ะ": "Settings received from your other device!", "ลบ": "Delete", "ลองพูดตาม": "Try saying it", "ลองพูดประโยคเต็มเป็นภาษาอังกฤษก่อน แล้วครูกุยจะคุยต่อค่ะ": "Say the full sentence in English first, then Kui will continue.", "ลองฟังตัวอย่างแล้วพูดใหม่อีกครั้งค่ะ": "Listen to the example and try again.", "ลืมใส่คำ": "Missing word", "ล้างข้อมูล": "Clear data", "ล้างข้อมูลทั้งหมด?": "Clear all data?", "ล้างแล้วค่ะ": "Cleared", "สรุปไม่สำเร็จ: ": "Summary failed: ", "สร้างบทเรียนไม่สำเร็จ ลองใหม่ค่ะ": "Couldn't build the lesson. Try again.", "สวัสดีค่ะ ครูกุยเองค่ะ": "Hi, I'm Kru Kui!", "สวัสดีตอนบ่ายค่ะ": "Good afternoon!", "สวัสดีตอนเย็นค่ะ": "Good evening!", "สัมภาษณ์งาน": "Job interview", "สั่ง เปลี่ยน ถามเมนู": "Order, change, ask about the menu", "สั่งอาหาร/กาแฟ": "Café & food", "สำเร็จ: ": "Success: ", "สแกนด้วยมือถือ": "Scan with your phone", "ส่ง": "Send", "ส่งข้อความนี้": "Send this", "ส่งเป็นคำตอบในบทสนทนา": "Send as my answer", "หยุดพูดก่อนแล้วค่อยเปลี่ยนโหมดค่ะ": "Stop speaking before switching modes", "อรุณสวัสดิ์ค่ะ": "Good morning!", "ออกเสียง ": "Pron. ", "ออกเสียง 90+": "Pron. 90+", "อัปเดตงาน เสนอความเห็น": "Give updates, share opinions", "อื่น ๆ": "Other", "เก็บประโยค 20": "20 saved", "เก็บแล้ว": "Saved", "เก็บไว้ทวน": "Save", "เก็บไว้ในคลังทวนแล้วค่ะ": "Saved to your review list", "เครดิต Claude API หมด เติมได้ที่ platform.claude.com": "Claude API credit is used up. Top up at platform.claude.com", "เชื่อมต่อ Claude ไม่ได้ ตรวจอินเทอร์เน็ต": "Can't reach Claude. Check your internet.", "เช็กอินโรงแรม ถามทาง": "Hotel check-in, directions", "เช่น ": "e.g. ", "เช่น ห้องนี้รวมค่าน้ำแล้ว แต่ค่าไฟจ่ายตามมิเตอร์": "e.g. ห้องนี้รวมค่าน้ำแล้ว แต่ค่าไฟจ่ายตามมิเตอร์", "เช่นในคำว่า ": "as in ", "เที่ยวต่างประเทศ": "Travel abroad", "เปิดกล้องมือถือ สแกน QR นี้ แล้วกดเปิดลิงก์ใน Chrome การตั้งค่าและ Key จะถูกใส่ให้อัตโนมัติค่ะ": "Scan this QR with your phone camera and open the link in Chrome. Your settings and keys will be filled in automatically.", "เปิดคุยต่อเนื่องแล้ว กุยพูดจบจะฟังต่อเอง พอคุณหยุดพูดกุยจะตอบเองค่ะ": "Hands-free on. Kui listens after speaking and replies when you pause.", "เปิดโหมดไทยปนในห้องคุย แล้วพูดไทยตรงคำที่นึกไม่ออก กุยจะเรียบเรียงเป็นประโยคอังกฤษเต็มให้ฝึกพูดก่อนคุยต่อค่ะ": "Turn on Thai-mix mode and use Thai for words you can't remember. Kui turns it into a full English sentence for you to practise before moving on.", "เริ่มฝึกกับกุย": "Start with Kui", "ครูกุยกำลังคิด...": "Kui is thinking...", "ครูกุยกำลังพูด...": "Kui is speaking...", "ครูกุยกำลังฟัง...": "Kui is listening...", "ครูกุยกำลังวิเคราะห์...": "Kui is analysing...", "ครูกุยกำลังเตรียมบทเรียนจากจุดอ่อนของคุณ...": "Kui is preparing a lesson from your weak spots...", "ครูกุยกำลังเตรียมบทเรียน": "Kru Kui is preparing your lesson", "กำลังดูเสียงที่คุณยังพลาดบ่อย...": "Checking the sounds you often miss...", "กำลังเลือกประโยคที่ใช้ได้จริง...": "Picking sentences you'll really use...", "กำลังเขียนคำอธิบายภาษาไทย...": "Writing the Thai notes...", "เกือบเสร็จแล้วค่ะ...": "Almost ready...", "บทเรียนพร้อมแล้วค่ะ!": "Your lesson is ready!", "ยกเลิก": "Cancel", "ครูกุยชวนคุยเรื่องทั่วไป": "Chat about anything", "เลือกให้กุยพูดได้พอดีกับคุณ เปลี่ยนทีหลังได้ในหน้าตั้งค่าค่ะ": "So Kui speaks at the right level. You can change it later in Settings.", "เสียง /": "Sound /", "แก้ข้อความ": "Edit", "แก้ข้อความที่กุยฟังผิด": "Fix what Kui misheard", "แก้เฉพาะคำที่กุยได้ยินผิด รอบนี้จะตรวจแค่ไวยากรณ์ ไม่ให้คะแนนออกเสียงค่ะ": "Fix only the misheard words. This turn gets a grammar check only.", "แจ้งงานซ่อม ถามราคา": "Report a repair, ask the price", "แบบเจ้าของภาษา": "Native way", "แปลงเป็นอังกฤษ": "Turn into English", "แปลไทย": "Thai", "ครูกุยเป็นแมวสามสีจากโครงการ PD15 ต่อจากนี้กุยจะเป็นคู่ซ้อมพูดภาษาอังกฤษให้ คุยได้ทุกเวลาเลยค่ะ": "I'm Kru Kui, the calico cat teacher from PD15. From now on I'm your English speaking partner — talk to me any time!", "แสดงข้อความ": "Show text", "โทรคุยกับช่าง": "Call a technician", "โหมดไทยปน: ปิด": "Thai-mix: off", "โหมดไทยปน: เปิด": "Thai-mix: on", "โหลดตัวสร้าง QR ไม่สำเร็จ ลองรีเฟรชหน้าแล้วกดใหม่ค่ะ": "Couldn't load the QR maker. Refresh and try again.", "โหลดระบบเสียง Azure ไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วรีเฟรช": "Couldn't load Azure speech. Check your internet and refresh.", "ใกล้แล้วค่ะ แตะคำสีเหลือง/แดงเพื่อดูจุดที่ต้องแก้": "Almost! Tap yellow/red words to see what to fix.", "ใช้ถี่เกินโควตาฟรี รอสักครู่": "Free quota limit hit — wait a moment", "ใช้ถี่เกินไป รอสักครู่": "Too many requests — wait a moment", "ใส่ Claude API Key ในหน้าตั้งค่าก่อนค่ะ": "Add your Claude API key in Settings first", "ได้ค่ะ ทิ้งประโยคก่อนหน้าแล้ว พูดใหม่ได้เลย": "OK, dropped that one. Say it again.", "ได้ยินแล้ว": "heard", "ไปต่อในบทสนทนา": "Continue chat", "ไปใส่ Key": "Add keys", "ไม่พบรุ่น ": "Model not found: ", "ไม่สำเร็จ: ": "Failed: ", "ไม่ได้ยินเสียงค่ะ ลองพูดใหม่": "Didn't catch that — try again", "ไม่ได้ยินเสียงค่ะ ลองใหม่อีกครั้ง": "Didn't catch that — try again", "ไม่ได้ยินเสียงพูด กดไมค์เมื่อพร้อมพูดต่อนะคะ": "Didn't hear anything. Tap the mic when you're ready.", "เวอร์ชัน 3.9.11": "Version 3.9.11", "กดย้อนกลับอีกครั้งเพื่อออกจากบทสนทนาค่ะ": "Press back again to leave the conversation", "กดย้อนกลับอีกครั้งเพื่อออกจากแอปค่ะ": "Press back again to exit", "แตะป้ายเพื่อเริ่มฝึกจุดนั้น": "Tap a tag to practise it", "ผิดซ้ำ ": "Repeated ", " ครั้ง · ตัวอย่างประโยคที่คุณเคยพูด": " times · sentences you said", "ยังไม่มีตัวอย่างที่บันทึกไว้ค่ะ": "No saved examples yet", "ให้ครูกุยอธิบายเรื่องนี้ + ตัวอย่างใหม่": "Ask Kru Kui to explain + new examples", "ฝึกพูด": "Practise", "ความเร็วเสียง": "Voice speed", "ปกติ": "Normal", "ช้า": "Slow", "พูดช้า": "Slow voice", "คุยต่อเนื่อง": "Hands-free", "ตั้งค่าการคุย": "Chat settings", "เสียง": "Voice", "ไทยปน": "Thai-mix", "ความเร็วเสียงครูกุย": "Kru Kui voice speed", "ติดตั้งแอปครูกุยลงเครื่อง": "Install the Kru Kui app", "ติดตั้งแอปครูกุยแล้วค่ะ": "Kru Kui app installed!", "ใครเริ่มพูดก่อน": "Who starts?", "ครูกุย": "Kru Kui", "ฉันเริ่มเอง": "Me", "คุณเริ่มก่อนเลยค่ะ ลองพูดประมาณนี้:": "You start! Try something like:", "สถานการณ์: ": "Scenario: ", "กดไมค์แล้วเริ่มพูดได้เลยค่ะ": "Tap the mic and start talking", "แถบ \"กุยได้ยินว่า\" ก่อนส่ง": "\"Kui heard\" check before sending", "เฉพาะตอนฟังไม่ชัด (เร็ว)": "Only when unclear (fast)", "ทุกครั้ง": "Every time", "ไม่ต้องแสดง ส่งเลย": "Never, send right away", "ความเร็ว: ช้า": "Speed: slow", "ความเร็ว: ปกติ": "Speed: normal", "กุยจะพูดช้าลงค่ะ": "Kui will speak slower", "กุยกลับมาพูดความเร็วปกติค่ะ": "Kui is back to normal speed", "กุยเข้าใจว่า: ": "Kui understood: ", "ความเข้มงวดในการฟัง/ให้คะแนน": "Listening & scoring strictness", "ผ่อนปรน (แนะนำ) ฟังจับใจความ": "Relaxed (recommended) — focus on meaning", "ปกติ": "Normal", "เข้มงวด ตรวจละเอียด": "Strict — detailed checking"};
+const DICT={"ฟังไว (ตรวจระดับคำ) ไม่มีรายการคำ":"Fast (word scores), no phrase list","ละเอียด (หน่วยเสียง + จังหวะ) ไม่มีรายการคำ":"Detailed (sounds + rhythm), no phrase list","ทดสอบ: ถอดเสียงอย่างเดียว ไม่มีคะแนน":"Test: transcription only, no scores","เครื่องหน่วง":"Device stall","ถอดเสียงอย่างเดียว":"transcription only","ทดสอบความเร็ว Azure":"Azure speed test","แอปให้ Azure สร้างเสียงพูดอังกฤษประมาณ 15 วิ แล้วป้อนกลับเข้าไปด้วยความเร็วเท่าคนพูดจริง ทดสอบ 3 แบบ ใช้เวลาประมาณ 1 นาที (ใช้โควตาฟรีประมาณ 1 นาทีเสียง)":"The app has Azure create about 15 s of English speech, then feeds it back at real speaking speed with 3 settings. Takes about 1 minute (uses about 1 minute of free quota).","เริ่มทดสอบความเร็ว Azure":"Start Azure speed test","กำลังสร้างเสียงตัวอย่าง...":"Creating sample speech...","สร้างเสียงตัวอย่างไม่สำเร็จ":"Couldn't create the sample speech","เสียงตัวอย่างยาว ":"Sample length ","ถอดเสียง + รายการคำพิเศษ":"Transcription + phrase list","ฟังไว (ตรวจระดับคำ)":"Fast (word scores)","ละเอียด (แบบที่ใช้ตอนคุย)":"Detailed (current chat setting)","กำลังทดสอบ...":"testing...","Azure ตามหลังสูงสุด":"Azure behind (max)","หลังเสียงจบรอผลสุดท้าย":"final after audio end","คำ":"words","ถ้าค่า \"ตามหลัง\" ไม่ถึง 1–2 วิ ถือว่าปกติ":"Under 1–2 s \"behind\" is normal","การฟังระหว่างคุย":"Listening during chat","ละเอียด: ตรวจหน่วยเสียง + จังหวะ":"Detailed: sounds + rhythm","ฟังไว: ตรวจระดับคำ ไม่ตรวจจังหวะ":"Fast: word scores only, no rhythm","หน้า \"ฝึกพูดตาม\" ตรวจละเอียดเสมอ":"\"Repeat after Kui\" always uses the detailed check","Azure ตามหลัง":"Azure behind","ส่งเสียงตามหลัง":"Upload behind","ฟังไว":"fast","Azure ส่งคะแนนไม่ทัน ลองพูดอีกครั้งแล้วรอสักครู่ก่อนกดตรวจค่ะ":"Azure didn't send the score in time — try again and pause a moment before tapping Check","กดหยุด/ครบเวลารอ":"Stop / pause reached","0.5 วินาที (ไวมาก)":"0.5 seconds (very quick)","0.8 วินาที (แนะนำ)":"0.8 seconds (recommended)","1 วินาที":"1 second","จับเวลาแต่ละขั้น (ตรวจความช้า)":"Step timing (find what's slow)","เปิด: แสดงเวลาใต้คำตอบของกุย":"On: show timing under Kui's replies","นับจากตอนคุณหยุดพูด (วินาที) · 10 รอบล่าสุด":"Counted from when you stopped talking (seconds) · last 10 turns","ล้างข้อมูลจับเวลา":"Clear timing data","วิ":"s","Azure ตัดประโยค":"Azure final","ปิดไมค์ได้ข้อความ":"Mic closed","ส่งให้ AI":"Sent to AI","AI ตอบ":"AI replied","เสียงกุยเริ่ม":"Kui's voice starts","ผลตรวจประโยค":"Correction ready","ยังไม่มีข้อมูล ลองคุยกับครูกุยก่อนค่ะ":"No data yet — chat with Kui first","(ขึ้นต้นด้วย sk-ant-)": "(starts with sk-ant-)", "1 วินาที (ไว)": "1 second (quick)", "1.5 วินาที": "1.5 seconds", "2 วินาที": "2 seconds", "3 วินาที (คิดนานได้)": "3 seconds (time to think)", "Aria (อเมริกัน หญิง)": "Aria (US, female)", "Gemini API Key (ไม่บังคับ)": "Gemini API Key (optional)", "Guy (อเมริกัน ชาย)": "Guy (US, male)", "Jenny (อเมริกัน หญิง)": "Jenny (US, female)", "Ryan (อังกฤษ ชาย)": "Ryan (UK, male)", "Sonia (อังกฤษ หญิง)": "Sonia (UK, female)", "Key เก็บในเครื่องนี้ และส่งไปเฉพาะผู้ให้บริการนั้น ๆ (Anthropic, Microsoft, Google)": "Keys stay on this device and are only sent to their own provider (Anthropic, Microsoft, Google).", "กลับหน้าแรก": "Back to home", "ข้อมูลเก็บในเครื่องนี้เท่านั้น": "Stored on this device only", "ข้อมูลในเครื่อง": "Data on this device", "คลังทวน": "Review", "ความคล่อง": "Fluency", "ความเร็วเสียงพูด:": "Speaking speed:", "Key และสมอง AI": "Keys & AI brain", "ใส่ Key ครบแล้ว ✓": "Keys added ✓", "ยังใส่ Key ไม่ครบ": "Keys missing", "โควตาฟรี Azure เดือนนี้": "Azure free quota this month", "ฟังเสียง (เวลาไมค์เปิด)": "Listening (mic-on time)", "เสียงพูดของกุย": "Kui's voice", "ชม.": "h", "นาที": "min", "ตัวอักษร": "chars", "ใช้โควตาฟรี Azure เดือนนี้ไปแล้วเกิน 80% ดูได้ที่หน้าตั้งค่าค่ะ": "Over 80% of this month's free Azure quota used — see Settings", "นับเฉพาะในเครื่องนี้ ถ้าใช้หลายเครื่องตัวเลขจริงจะมากกว่านี้ · โหมดไทยปนนับเวลาไมค์ 2 เท่า (ฟัง 2 ภาษาพร้อมกัน) · ครบโควตาแล้ว Azure จะหยุดทำงานจนขึ้นเดือนใหม่ ไม่ตัดเงินค่ะ": "Counted on this device only — real use is higher if you use several devices · Thai-mix counts mic time twice (listens in 2 languages) · When the quota runs out Azure just stops until next month; you are not charged.", "ความเร็วเสียงพูด": "Speaking speed", "ช้า 0.75x": "Slow 0.75x", "ปกติ 0.95x (แนะนำ)": "Normal 0.95x (recommended)", "เร็ว 1.15x": "Fast 1.15x", "เร็ว": "Fast", "พูดเร็ว": "Fast voice", "กุยจะพูดเร็วขึ้นค่ะ": "Kui will speak faster", "คะแนนย้อนหลัง": "Score history", "คุยตามสถานการณ์": "Role-play scenarios", "ค่อนข้างดี": "Advanced", "จบ": "End", "ซ่อนข้อความ (ฝึกฟัง)": "Hide text (listening)", "ดูหน้าแนะนำครูกุยอีกครั้ง": "Show Kui's intro again", "ตั้งค่า": "Settings", "ทดสอบ AI": "Test AI", "ทดสอบเสียง": "Test voice", "ธีม": "Theme", "บทสนทนา": "Chats", "บทเรียนวันนี้": "Today's lesson", "บทเรียนวันนี้ 5 ประโยค ปรับตามจุดอ่อนของคุณ": "5 sentences picked for your weak spots", "บันทึก": "Save", "ประวัติบทสนทนา": "Chat history", "ฝึกคำสั้น ๆ ที่มีเสียงที่คุณออกเพี้ยนบ่อย": "Short words with the sounds you often miss", "ฝึกประโยคของคุณเอง": "Practise your own sentence", "ฝึกประโยคนี้": "Practise this sentence", "ฝึกพูด": "Practice", "ฝึกเสียงที่ยังอ่อน": "Sound drills", "พร้อมฝึกพูดวันนี้ไหมคะ": "Ready to practise today?", "พอสื่อสารได้": "Intermediate", "พัฒนาการ": "Progress", "พิมพ์ภาษาอังกฤษที่อยากพูดให้คล่อง แล้วฝึกออกเสียง": "Type an English sentence you want to say smoothly, then practise it.", "พิมพ์แทน": "Type", "พูดไม่ออก": "Help me", "ฟังอีกครั้ง": "Replay", "มืด": "Dark", "ยังไม่ได้ใส่ Key ค่ะ กดรูปเฟืองมุมขวาบนเพื่อใส่ Claude API Key และ Azure Key": "No keys yet. Tap the gear (top right) to add your Claude API key and Azure key.", "ระดับภาษาอังกฤษ": "English level", "ล้างประวัติ สถิติ และคลังทวน": "Clear history, stats and review list", "วันติดกัน": "day streak", "สมองของครูกุย (AI)": "Kui's brain (AI)", "สรุปบทสนทนา": "Chat summary", "สว่าง": "Light", "ส่งการตั้งค่าไปมือถือ (QR code)": "Send settings to phone (QR code)", "หน้าหลัก": "Home", "หรือกำหนดหัวข้อเอง": "Or pick your own topic", "ออกเสียง": "Pronunciation", "ออกเสียงล่าสุด": "last pronunciation", "อัตโนมัติ": "Auto", "เป้าหมายฝึกต่อวัน (นาที)": "Daily goal (minutes)", "เริ่ม": "Go", "เริ่มต้น": "Beginner", "เริ่มบทเรียน": "Start lesson", "เริ่มบทเรียนวันนี้": "Start today's lesson", "ครูกุย English": "Kru Kui English", "ครูกุยกำลังช่วยคุณฝึก": "Kui is helping you with", "ครูกุยพร้อมคุยแล้ว": "Kui is ready to chat", "ครูกุยเลือก 5 ประโยคจากเสียงและไวยากรณ์ที่คุณยังพลาดบ่อย": "Kui picks 5 sentences based on the sounds and grammar you often miss.", "เลือกวิธีฝึกที่ต้องการ": "Choose how to practise", "เสียงของครูกุย": "Kui's voice", "เสียงที่ยังพลาดบ่อย": "Sounds to work on", "เหรียญรางวัล": "Badges", "แตะคำสีแดงเพื่อดูวิธีออกเสียง": "Tap red words for pronunciation tips", "ครูแมวสามสีจาก PD15 ชวนฝึกพูดอังกฤษ": "Your calico cat teacher from PD15", "โหมดคุยต่อเนื่อง: เงียบนานเท่าไหร่ถึงให้กุยตอบ": "Hands-free: pause length before Kui replies", "สั้น 1.5 วินาที (พูดคล่องแล้ว)": "Short 1.5 s (for fluent speakers)", "กลาง 3 วินาที (แนะนำ)": "Medium 3 s (recommended)", "นาน 5 วินาที (คิดนานได้)": "Long 5 s (time to think)", "เวลาคิด": "Think time", "สั้น": "Short", "กลาง": "Medium", "นาน": "Long", "กุยจะรอให้คุณเงียบ ": "Kui waits for ", " วินาทีก่อนตอบค่ะ": " s of silence before replying", "พูดได้เลย หยุดคิดได้ ": "Speak now — you can pause up to ", " วินาที แล้วกุยจะตอบเองค่ะ": " s, then Kui replies", "ใช้ในเครื่องอื่น": "Use on another device", "ไวยากรณ์": "Grammar", "ไวยากรณ์ที่ผิดซ้ำ": "Repeated grammar mistakes", "กดพูด": "Tap to talk", "กลับ": "Back", "เช่น คุยเรื่องฟุตบอล ต่อราคาร้านค้า": "e.g. football, bargaining at a shop", "โหมดเสียง": "Voice mode", "โหมดเสียงเต็มจอ": "Full-screen voice mode", " ครั้ง": " times", " คะแนน": " pts", " ประโยค": " sentences", " พร้อมฝึกพูดไหมคะ": " Ready to practise?", " ลองตรวจชื่อ Model": " — check the model name", "\"I need someone to <b>ซ่อม</b> the <b>แอร์</b>\"<br>→ I need someone to <b>repair</b> the <b>air conditioner</b>.": "\"I need someone to <b>ซ่อม</b> the <b>แอร์</b>\"<br>→ I need someone to <b>repair</b> the <b>air conditioner</b>.", "/ ครบแล้วค่ะ": "/ done!", "AI ตอบกลับผิดรูปแบบ ลองใหม่อีกครั้ง": "The AI reply was malformed. Please try again.", "Claude API Key ไม่ถูกต้อง": "Claude API key is invalid", "Key หรือ Region ไม่ถูกต้อง": "Key or region is wrong", "QR code การตั้งค่า": "Settings QR code", "QR นี้มี Key ของคุณอยู่ อย่าแคปหน้าจอหรือส่งให้คนอื่น และปิดหน้านี้เมื่อสแกนเสร็จ": "This QR contains your keys. Don't screenshot or share it, and close it after scanning.", "QR ไม่ถูกต้อง ลองสแกนใหม่ค่ะ": "Invalid QR. Please scan again.", "กดแล้วพูด": "Tap & speak", "กดไมค์แล้วพูดอังกฤษ กุยจะแก้ประโยคให้เป็นแบบเจ้าของภาษา และให้คะแนนการออกเสียงทีละคำ คำไหนเป็นสีแดง แตะดูวิธีออกเสียงได้ค่ะ": "Tap the mic and speak English. Kui rewrites your sentence the way a native speaker would and scores every word. Tap any red word to see how to say it.", "กริยาให้ตรงกับประธาน": "Subject-verb agreement", "กลับมาใช้โหมดอังกฤษ ให้คะแนนออกเสียงตามปกติ": "Back to English mode with pronunciation scores.", "การตั้งคำถาม": "Question forms", "การออกเสียง": "Pronunciation", "การเรียงคำ": "Word order", "การเลือกคำ": "Word choice", "กาลของกริยา (tense)": "Verb tense", "กำลังคิด...": "Thinking...", "กำลังตรวจ...": "Checking...", "กำลังตรวจประโยค...": "Checking your sentence...", "กำลังทดสอบ AI...": "Testing AI...", "กำลังทดสอบเสียง Azure...": "Testing Azure voice...", "กำลังประมวลผล...": "Processing...", "กุยจะจำเสียงและไวยากรณ์ที่พลาดบ่อย แล้วจัดบทเรียนวันละ 5 ประโยคให้ตรงจุด ข้อมูลทั้งหมดเก็บในเครื่องนี้เท่านั้นค่ะ": "Kui remembers the sounds and grammar you often miss and builds a 5-sentence lesson for you every day. Everything stays on this device.", "กุยได้ยินว่า": "Kui heard", "ข้าม": "Skip", "ข้ามไปก่อน": "Skip for now", "ครบถ้วน": "Completeness", "คล่อง": "Fluency", "ควรพัฒนา": "To improve", "ควรพูดว่า": "Better", "ความถูกต้อง": "Accuracy", "คะแนนความถูกต้องของคำนี้ (เต็ม 100)": "Accuracy score for this word (out of 100)", "คะแนนออกเสียงเฉลี่ยของบทเรียนวันนี้ เก่งมากค่ะ": "Your average pronunciation score today. Great job!", "คำถัดไป": "Next word", "คำที่ควรฝึกออกเสียง": "Words to practise", "คำที่นึกไม่ออก: ": "Words you couldn't recall: ", "คำนำหน้านาม a/an/the": "Articles a/an/the", "คำนี้ออกเสียงผิด ดูหน่วยเสียงสีแดงด้านล่าง": "Mispronounced. Check the red sounds below.", "คำนี้ไม่ได้พูด (ตกหล่น)": "This word was skipped", "คำบุพบท in/on/at": "Prepositions in/on/at", "คำศัพท์": "Vocabulary", "คำศัพท์น่าใช้": "Useful words", "คำสรรพนาม": "Pronouns", "คุณหมายถึง (ภาษาอังกฤษเต็มประโยค)": "You meant (full English sentence)", "คุยครบ 10 ครั้ง": "10 chats", "คุยครบ 50 ครั้ง": "50 chats", "คุยครั้งแรก": "First chat", "คุยต่อเนื่อง: ปิด": "Hands-free: off", "คุยต่อเนื่อง: เปิด": "Hands-free: on", "คุยอิสระ": "Free talk", "คุยกับครูกุยได้เลย ไม่ต้องเลือกหัวข้อ": "Chat with Kui right away, no topic needed", "คุยเล่นทั่วไป": "Small talk", "จบบทเรียนแล้ว": "Lesson complete", "จังหวะ": "Rhythm", "จังหวะ/น้ำเสียง": "Rhythm/intonation", "จุดเด่น": "Strengths", "ช่อง Azure Key มี Claude Key อยู่ ตรวจหน้าตั้งค่าค่ะ": "The Azure key field has a Claude key in it. Please check Settings.", "ช่อง Azure Key มี Claude Key อยู่ ใส่ KEY 1 จาก Azure แทนค่ะ": "The Azure key field has a Claude key. Paste KEY 1 from Azure instead.", "ดูผลบทเรียน": "See results", "ตรวจไม่สำเร็จ: ": "Check failed: ", "ตอบคำถามสัมภาษณ์": "Answer interview questions", "ตอบคำถามเรื่องห้องพัก": "Answer questions about rooms", "ตอบยังไงดี": "Ideas", "ตัวอย่างคำตอบ": "Example answers", "ติดกัน 3 วัน": "3-day streak", "ติดกัน 30 วัน": "30-day streak", "ติดกัน 7 วัน": "7-day streak", "ถัดไป": "Next", "ถึงตาคุณพูดแล้ว กดไมค์ได้เลย": "Your turn — tap the mic", "ถ้ากุยฟังผิด อาจเพราะคำนี้ยังไม่ชัด: ": "If Kui misheard, these words may be unclear: ", "ถ้าได้ยินเสียง แสดงว่าใช้ได้ค่ะ": "If you heard Kui, it works!", "ทำความรู้จักเพื่อนใหม่": "Meet someone new", "ทิ้งประโยคนั้นแล้ว พูดใหม่ได้เลยค่ะ": "Removed. Say it again.", "นึกคำไม่ออก พูดไทยแทรกได้": "Stuck? Mix in Thai", "บทเรียนวันนี้ ": "Today's lesson ", "บันทึกแล้วค่ะ": "Saved!", "ประชุมงาน": "Work meeting", "ประวัติ สถิติ จุดอ่อน และคลังทวนจะหายทั้งหมด (Key ยังอยู่)": "History, stats, weak spots and review list will be deleted (keys stay).", "ประโยคถัดไป": "Next sentence", "ประโยคที่ควรแก้": "Sentences to fix", "ประโยคนี้ถูกต้องแล้วค่ะ": "Perfect sentence!", "ปิด": "Close", "ปิดคุยต่อเนื่องแล้ว กลับมากดไมค์ทีละครั้งค่ะ": "Hands-free off. Tap the mic each time.", "ผู้เช่าต่างชาติ": "Foreign tenant", "ผ่านค่ะ เยี่ยมมาก": "Passed — excellent!", "ฝึกคำนี้": "Practise word", "ฝึกคุยสัก 2-3 ครั้ง ครูกุยจะเริ่มจับจุดที่ควรฝึกให้ค่ะ": "Chat 2–3 times and Kui will start spotting what to work on.", "ฝึกพูดตาม": "Repeat after Kui", "ฝึกพูดประโยคนี้": "Practise this", "ฝึกเสียง /": "Sound drill /", "พร้อมไปต่อแล้วค่ะ": "Ready to continue", "พลาด ": "missed ", "พหูพจน์ (-s)": "Plurals (-s)", "พิมพ์จะตรวจแค่ไวยากรณ์ ไม่ได้ตรวจการออกเสียงค่ะ": "Typed answers get a grammar check only, no pronunciation score.", "พิมพ์ประโยคก่อนค่ะ": "Type a sentence first", "พิมพ์ภาษาอังกฤษ": "Type in English", "พิมพ์หัวข้อก่อนค่ะ": "Type a topic first", "พูดจบแล้ว กดตรวจ": "Done — check", "พูดประโยคเต็ม": "Say full sentence", "พูดประโยคเต็ม: ": "Full sentence: ", "พูดประโยคเต็มก่อนไปต่อ": "Say the full sentence first", "พูดประโยคเต็มตามกุยได้เลยค่ะ": "Now say the full sentence after Kui", "พูดประโยคเต็มหรือกด \"ข้ามไปก่อน\" ก่อนค่ะ": "Say the full sentence or tap \"Skip for now\" first", "พูดอังกฤษแล้วใช้คำไทยแทรกตรงที่นึกไม่ออกได้เลย (รอบนี้จะไม่ให้คะแนนออกเสียง)": "Speak English and drop in Thai words when you're stuck (no pronunciation score in this mode).", "พูดอีกครั้ง": "Try again", "พูดใหม่": "Redo", "พูดใหม่ได้เลยค่ะ": "Go ahead, say it again", "พูดได้เลย กุยแก้ให้": "Just talk — Kui fixes it", "พูดได้เลย พูดจบแล้วกดไมค์อีกครั้งค่ะ": "Speak now, tap the mic again when done", "พูดได้เลย หยุดสักครู่แล้วกุยจะตอบเองค่ะ": "Speak now — pause and Kui will reply", "พูดไม่ออก? บอกเป็นภาษาไทย": "Stuck? Say it in Thai", "ฟัง": "Listen", "ฟังช้า": "Slow", "ฟังตัวอย่าง": "Listen", "ฟังเสียงที่ถูก": "Hear it", "ยังเก็บข้อมูลไม่พอ ฝึกพูดผ่านไมค์อีกสักหน่อยค่ะ": "Not enough data yet — practise with the mic a bit more.", "ยังไม่พบจุดที่ผิดซ้ำค่ะ": "No repeated mistakes yet.", "ยังไม่มี Azure Key ใช้เสียงเครื่องแทน": "No Azure key — using the device voice", "ยังไม่มี Key ในเครื่องนี้ค่ะ": "No keys on this device yet", "ยังไม่มีประวัติค่ะ": "No history yet", "ยังไม่มีประโยคในคลังค่ะ ตอนคุยกับครูกุย ถ้าประโยคไหนถูกแก้ ให้กด \"เก็บไว้ทวน\"": "Nothing saved yet. When Kui corrects a sentence, tap \"Save\" to keep it here.", "ยังไม่ได้ใส่ Azure Key ในหน้าตั้งค่า": "No Azure key in Settings", "ยังไม่ได้ใส่ Claude API Key ในหน้าตั้งค่า": "No Claude API key in Settings", "ยังไม่ได้ใส่ Gemini Key ในหน้าตั้งค่า": "No Gemini key in Settings", "ยิ่งฝึก กุยยิ่งรู้ใจ": "The more you practise, the better Kui knows you", "ย้อนกลับ": "Back", "ย้าย Claude Key ไปช่องที่ถูกต้องให้แล้ว ใส่ Azure Key อีกครั้งค่ะ": "Moved the Claude key to the right field. Please add your Azure key again.", "รอกุยตอบเสร็จก่อนค่ะ": "Wait for Kui to finish", "รอครูกุยตอบก่อนค่ะ": "Wait for Kui to reply", "ระดับภาษาอังกฤษของคุณ": "Your English level", "รับการตั้งค่าจากเครื่องอื่นเรียบร้อยค่ะ": "Settings received from your other device!", "ลบ": "Delete", "ลองพูดตาม": "Try saying it", "ลองพูดประโยคเต็มเป็นภาษาอังกฤษก่อน แล้วครูกุยจะคุยต่อค่ะ": "Say the full sentence in English first, then Kui will continue.", "ลองฟังตัวอย่างแล้วพูดใหม่อีกครั้งค่ะ": "Listen to the example and try again.", "ลืมใส่คำ": "Missing word", "ล้างข้อมูล": "Clear data", "ล้างข้อมูลทั้งหมด?": "Clear all data?", "ล้างแล้วค่ะ": "Cleared", "สรุปไม่สำเร็จ: ": "Summary failed: ", "สร้างบทเรียนไม่สำเร็จ ลองใหม่ค่ะ": "Couldn't build the lesson. Try again.", "สวัสดีค่ะ ครูกุยเองค่ะ": "Hi, I'm Kru Kui!", "สวัสดีตอนบ่ายค่ะ": "Good afternoon!", "สวัสดีตอนเย็นค่ะ": "Good evening!", "สัมภาษณ์งาน": "Job interview", "สั่ง เปลี่ยน ถามเมนู": "Order, change, ask about the menu", "สั่งอาหาร/กาแฟ": "Café & food", "สำเร็จ: ": "Success: ", "สแกนด้วยมือถือ": "Scan with your phone", "ส่ง": "Send", "ส่งข้อความนี้": "Send this", "ส่งเป็นคำตอบในบทสนทนา": "Send as my answer", "หยุดพูดก่อนแล้วค่อยเปลี่ยนโหมดค่ะ": "Stop speaking before switching modes", "อรุณสวัสดิ์ค่ะ": "Good morning!", "ออกเสียง ": "Pron. ", "ออกเสียง 90+": "Pron. 90+", "อัปเดตงาน เสนอความเห็น": "Give updates, share opinions", "อื่น ๆ": "Other", "เก็บประโยค 20": "20 saved", "เก็บแล้ว": "Saved", "เก็บไว้ทวน": "Save", "เก็บไว้ในคลังทวนแล้วค่ะ": "Saved to your review list", "เครดิต Claude API หมด เติมได้ที่ platform.claude.com": "Claude API credit is used up. Top up at platform.claude.com", "เชื่อมต่อ Claude ไม่ได้ ตรวจอินเทอร์เน็ต": "Can't reach Claude. Check your internet.", "เช็กอินโรงแรม ถามทาง": "Hotel check-in, directions", "เช่น ": "e.g. ", "เช่น ห้องนี้รวมค่าน้ำแล้ว แต่ค่าไฟจ่ายตามมิเตอร์": "e.g. ห้องนี้รวมค่าน้ำแล้ว แต่ค่าไฟจ่ายตามมิเตอร์", "เช่นในคำว่า ": "as in ", "เที่ยวต่างประเทศ": "Travel abroad", "เปิดกล้องมือถือ สแกน QR นี้ แล้วกดเปิดลิงก์ใน Chrome การตั้งค่าและ Key จะถูกใส่ให้อัตโนมัติค่ะ": "Scan this QR with your phone camera and open the link in Chrome. Your settings and keys will be filled in automatically.", "เปิดคุยต่อเนื่องแล้ว กุยพูดจบจะฟังต่อเอง พอคุณหยุดพูดกุยจะตอบเองค่ะ": "Hands-free on. Kui listens after speaking and replies when you pause.", "เปิดโหมดไทยปนในห้องคุย แล้วพูดไทยตรงคำที่นึกไม่ออก กุยจะเรียบเรียงเป็นประโยคอังกฤษเต็มให้ฝึกพูดก่อนคุยต่อค่ะ": "Turn on Thai-mix mode and use Thai for words you can't remember. Kui turns it into a full English sentence for you to practise before moving on.", "เริ่มฝึกกับกุย": "Start with Kui", "ครูกุยกำลังคิด...": "Kui is thinking...", "ครูกุยกำลังพูด...": "Kui is speaking...", "ครูกุยกำลังฟัง...": "Kui is listening...", "ครูกุยกำลังวิเคราะห์...": "Kui is analysing...", "ครูกุยกำลังเตรียมบทเรียนจากจุดอ่อนของคุณ...": "Kui is preparing a lesson from your weak spots...", "ครูกุยกำลังเตรียมบทเรียน": "Kru Kui is preparing your lesson", "กำลังดูเสียงที่คุณยังพลาดบ่อย...": "Checking the sounds you often miss...", "กำลังเลือกประโยคที่ใช้ได้จริง...": "Picking sentences you'll really use...", "กำลังเขียนคำอธิบายภาษาไทย...": "Writing the Thai notes...", "เกือบเสร็จแล้วค่ะ...": "Almost ready...", "บทเรียนพร้อมแล้วค่ะ!": "Your lesson is ready!", "วันที่ฝึก": "Practice days", " วันติดกัน": " day streak", "เริ่มสะสมวันติดกันได้เลยค่ะ": "Start your streak today!", "5 สัปดาห์ล่าสุด: ฝึก ": "Last 5 weeks: practised ", " วัน · ": " days · ", "น้อย": "Less", "ครบเป้า": "Goal met", "ได้เหรียญใหม่ค่ะ: ": "New badge: ", "ครบเป้าหมายวันนี้แล้วค่ะ! เก่งมาก": "Daily goal reached! Great job!", "จบบทเรียนแล้ว เก่งมากค่ะ": "Lesson complete, well done!", "ยอดเยี่ยมมากค่ะ! ออกเสียงชัดมาก": "Excellent! Very clear pronunciation!", "เก่งมากค่ะ ฝึกต่อเนื่องแบบนี้นะคะ": "Great job — keep it up!", "ไม่เป็นไรค่ะ ฝึกซ้ำอีกนิด กุยเชื่อว่าทำได้": "That's OK — a little more practice and you'll get it!", "คะแนนออกเสียงเฉลี่ยของบทเรียนวันนี้": "Your average pronunciation score today", "ครูกุยกำลังคิดตัวอย่างคำตอบ": "Kru Kui is thinking of answers", "กำลังอ่านประโยคล่าสุด...": "Reading the last message...", "กำลังคิดคำตอบที่พูดได้จริง...": "Thinking of answers you can really say...", "ครูกุยกำลังตรวจบทสนทนา": "Kru Kui is reviewing your chat", "กำลังอ่านบทสนทนาของคุณ...": "Reading your conversation...", "กำลังให้คะแนนความคล่องและไวยากรณ์...": "Scoring fluency and grammar...", "กำลังเลือกคำศัพท์น่าใช้...": "Picking useful words...", "สรุปเสร็จแล้วค่ะ!": "Summary ready!", "ยกเลิก": "Cancel", "ครูกุยชวนคุยเรื่องทั่วไป": "Chat about anything", "เลือกให้กุยพูดได้พอดีกับคุณ เปลี่ยนทีหลังได้ในหน้าตั้งค่าค่ะ": "So Kui speaks at the right level. You can change it later in Settings.", "เสียง /": "Sound /", "แก้ข้อความ": "Edit", "แก้ข้อความที่กุยฟังผิด": "Fix what Kui misheard", "แก้เฉพาะคำที่กุยได้ยินผิด รอบนี้จะตรวจแค่ไวยากรณ์ ไม่ให้คะแนนออกเสียงค่ะ": "Fix only the misheard words. This turn gets a grammar check only.", "แจ้งงานซ่อม ถามราคา": "Report a repair, ask the price", "แบบเจ้าของภาษา": "Native way", "แปลงเป็นอังกฤษ": "Turn into English", "แปลไทย": "Thai", "ครูกุยเป็นแมวสามสีจากโครงการ PD15 ต่อจากนี้กุยจะเป็นคู่ซ้อมพูดภาษาอังกฤษให้ คุยได้ทุกเวลาเลยค่ะ": "I'm Kru Kui, the calico cat teacher from PD15. From now on I'm your English speaking partner — talk to me any time!", "แสดงข้อความ": "Show text", "โทรคุยกับช่าง": "Call a technician", "โหมดไทยปน: ปิด": "Thai-mix: off", "โหมดไทยปน: เปิด": "Thai-mix: on", "โหลดตัวสร้าง QR ไม่สำเร็จ ลองรีเฟรชหน้าแล้วกดใหม่ค่ะ": "Couldn't load the QR maker. Refresh and try again.", "โหลดระบบเสียง Azure ไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วรีเฟรช": "Couldn't load Azure speech. Check your internet and refresh.", "ใกล้แล้วค่ะ แตะคำสีเหลือง/แดงเพื่อดูจุดที่ต้องแก้": "Almost! Tap yellow/red words to see what to fix.", "ใช้ถี่เกินโควตาฟรี รอสักครู่": "Free quota limit hit — wait a moment", "ใช้ถี่เกินไป รอสักครู่": "Too many requests — wait a moment", "ใส่ Claude API Key ในหน้าตั้งค่าก่อนค่ะ": "Add your Claude API key in Settings first", "ได้ค่ะ ทิ้งประโยคก่อนหน้าแล้ว พูดใหม่ได้เลย": "OK, dropped that one. Say it again.", "ได้ยินแล้ว": "heard", "ไปต่อในบทสนทนา": "Continue chat", "ไปใส่ Key": "Add keys", "ไม่พบรุ่น ": "Model not found: ", "ไม่สำเร็จ: ": "Failed: ", "ไม่ได้ยินเสียงค่ะ ลองพูดใหม่": "Didn't catch that — try again", "ไม่ได้ยินเสียงค่ะ ลองใหม่อีกครั้ง": "Didn't catch that — try again", "ไม่ได้ยินเสียงพูด กดไมค์เมื่อพร้อมพูดต่อนะคะ": "Didn't hear anything. Tap the mic when you're ready.", "เวอร์ชัน 3.10.0": "Version 3.10.0", "กดย้อนกลับอีกครั้งเพื่อออกจากบทสนทนาค่ะ": "Press back again to leave the conversation", "กดย้อนกลับอีกครั้งเพื่อออกจากแอปค่ะ": "Press back again to exit", "แตะป้ายเพื่อเริ่มฝึกจุดนั้น": "Tap a tag to practise it", "ผิดซ้ำ ": "Repeated ", " ครั้ง · ตัวอย่างประโยคที่คุณเคยพูด": " times · sentences you said", "ยังไม่มีตัวอย่างที่บันทึกไว้ค่ะ": "No saved examples yet", "ให้ครูกุยอธิบายเรื่องนี้ + ตัวอย่างใหม่": "Ask Kru Kui to explain + new examples", "ฝึกพูด": "Practise", "ความเร็วเสียง": "Voice speed", "ปกติ": "Normal", "ช้า": "Slow", "พูดช้า": "Slow voice", "คุยต่อเนื่อง": "Hands-free", "ตั้งค่าการคุย": "Chat settings", "เสียง": "Voice", "ไทยปน": "Thai-mix", "ความเร็วเสียงครูกุย": "Kru Kui voice speed", "ติดตั้งแอปครูกุยลงเครื่อง": "Install the Kru Kui app", "ติดตั้งแอปครูกุยแล้วค่ะ": "Kru Kui app installed!", "ใครเริ่มพูดก่อน": "Who starts?", "ครูกุย": "Kru Kui", "ฉันเริ่มเอง": "Me", "คุณเริ่มก่อนเลยค่ะ ลองพูดประมาณนี้:": "You start! Try something like:", "สถานการณ์: ": "Scenario: ", "กดไมค์แล้วเริ่มพูดได้เลยค่ะ": "Tap the mic and start talking", "แถบ \"กุยได้ยินว่า\" ก่อนส่ง": "\"Kui heard\" check before sending", "เฉพาะตอนฟังไม่ชัด (เร็ว)": "Only when unclear (fast)", "ทุกครั้ง": "Every time", "ไม่ต้องแสดง ส่งเลย": "Never, send right away", "ความเร็ว: ช้า": "Speed: slow", "ความเร็ว: ปกติ": "Speed: normal", "กุยจะพูดช้าลงค่ะ": "Kui will speak slower", "กุยกลับมาพูดความเร็วปกติค่ะ": "Kui is back to normal speed", "กุยเข้าใจว่า: ": "Kui understood: ", "ความเข้มงวดในการฟัง/ให้คะแนน": "Listening & scoring strictness", "ผ่อนปรน (แนะนำ) ฟังจับใจความ": "Relaxed (recommended) — focus on meaning", "ปกติ": "Normal", "เข้มงวด ตรวจละเอียด": "Strict — detailed checking"};
 const tr=t=>cfg.lang==='en'&&typeof t==='string'&&DICT[t]!=null?DICT[t]:t;
 
 function trDOM(root){if(cfg.lang!=='en')return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const ns=[];while(w.nextNode())ns.push(w.currentNode);
@@ -574,14 +718,84 @@ let S=null,busy=false;
 const KRU=document.getElementById('kru').innerHTML;
 const kuiSvg=()=>'<svg class="kui" viewBox="0 0 200 200">'+KRU+'</svg>';
 document.querySelectorAll('svg.kui').forEach(x=>{x.setAttribute('viewBox','0 0 200 200');x.innerHTML=KRU});
+/* ---------- v3.10.0 graphics helpers ---------- */
+{const sp=$('#splash');if(sp){if(document.documentElement.classList.contains('nosp'))sp.remove();else{const hide=()=>{if(sp.classList.contains('out'))return;sp.classList.add('out');setTimeout(()=>sp.remove(),450)};sp.addEventListener('pointerdown',hide);setTimeout(hide,800)}}}
+const RM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+let moodT=0;
+function mood(m,ms){const st=$('#stage');if(!st)return;clearTimeout(moodT);st.classList.remove('happy','confused');if(!m)return;void st.offsetWidth;st.classList.add(m);moodT=setTimeout(()=>st.classList.remove(m),ms||2600)}
+function confetti(n,ox,oy){if(RM())return;try{
+  const c=document.createElement('canvas');c.className='confetti';const d=Math.min(2,window.devicePixelRatio||1),W=innerWidth,H=innerHeight;c.width=W*d;c.height=H*d;document.body.append(c);const x=c.getContext('2d');x.scale(d,d);
+  const C=['#ff7a59','#12b886','#4c6ef5','#ffd54a','#f48fab','#1fcf5a'],pt=ox!=null;n=n||90;
+  const ps=Array.from({length:n},()=>{const a=-Math.PI/2+(Math.random()-.5)*(pt?2.2:1.7),v=pt?3+Math.random()*6:6+Math.random()*8;return{x:pt?ox:W/2+(Math.random()-.5)*W*.3,y:pt?oy:H*.4,vx:Math.cos(a)*v*(pt?1:1.3),vy:Math.sin(a)*v,r:Math.random()*6.3,vr:(Math.random()-.5)*.35,w:6+Math.random()*6,h:3+Math.random()*4,c:C[Math.floor(Math.random()*C.length)]}});
+  const t0=performance.now(),T=pt?1600:2400;
+  const fr=t=>{const e=t-t0;x.clearRect(0,0,W,H);x.globalAlpha=Math.max(0,Math.min(1,(T-e)/600));ps.forEach(p=>{p.vy+=.22;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});if(e<T)requestAnimationFrame(fr);else c.remove()};
+  requestAnimationFrame(fr);setTimeout(()=>c.remove(),T+1500);
+}catch(e){}}
+function countUp(e,to,ms){if(to==null||isNaN(to)){e.textContent='-';return}to=Math.round(to);if(RM()){e.textContent=to;return}ms=ms||900;const t0=performance.now();e.textContent='0';const f=t=>{const k=Math.min(1,(t-t0)/ms);e.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f);setTimeout(()=>{e.textContent=to},ms+400)}
+function scoreRing(v,label,big){const d=el('div','sring'+(big?' big':''));const C=226.2;const ok=v!=null&&!isNaN(v);
+  d.innerHTML=`<svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="36" stroke="var(--line)"/><circle class="fg" cx="42" cy="42" r="36" stroke="${ok?scoreColor(v):'var(--line)'}" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" transform="rotate(-90 42 42)"/></svg><b></b>`;
+  if(label)d.append(el('span','',label));countUp(d.querySelector('b'),ok?v:null);
+  const fg=d.querySelector('.fg'),fin=()=>{fg.style.strokeDashoffset=ok?C*(1-Math.max(0,Math.min(100,v))/100):C};
+  requestAnimationFrame(()=>requestAnimationFrame(fin));return d}
+let cheerQ=[],cheerOn=false;
+function cheer(msg){cheerQ.push(msg||'');if(!cheerOn)nextCheer()}
+function nextCheer(){if(!cheerQ.length){cheerOn=false;return}cheerOn=true;const m=cheerQ.shift();confetti();if(m){toast(m,2600);$('#toast').classList.add('top')}setTimeout(nextCheer,m?2800:1400)}
+const FLAME='<svg viewBox="0 0 40 48" aria-hidden="true"><path class="f1" d="M20 2c3 9 15 14 15 29a15 15 0 0 1-30 0c0-7 4-12 7-15 1 5 3 7 5 8-1-8 0-15 3-22z" fill="#ff7a59"/><path class="f2" d="M20 22c2 5 8 8 8 15a8 8 0 0 1-16 0c0-4 2-6 4-8 1 3 2 4 3 4-1-4 0-8 1-11z" fill="#ffd54a"/></svg>';
+/* scenario scene (background art) + a small prop beside Kui. Props never cover Kui's face, eyes or markings. */
+const STM='<g class="stm" stroke="#b9b0a4" stroke-width="2.6" fill="none" stroke-linecap="round"><path d="M22 20q-4-5 0-10t0-10"/><path d="M32 20q-4-5 0-10t0-10"/></g>';
+const PROPS={
+ cup:'<path d="M42 30h4a7 7 0 0 1 0 14h-4" fill="none" stroke="#b08968" stroke-width="3.5"/><path d="M12 26h30v17a10 10 0 0 1-10 10H22a10 10 0 0 1-10-10z" fill="#fff" stroke="#b08968" stroke-width="3"/><path d="M12.5 31h29v6h-29z" fill="#b08968"/>'+STM,
+ key:'<circle cx="18" cy="20" r="9" fill="none" stroke="#f4b400" stroke-width="5"/><path d="M25 27l22 22M38 40l-6 6M45 47l-5 5" stroke="#f4b400" stroke-width="5" stroke-linecap="round"/><rect x="1" y="35" width="25" height="15" rx="4" fill="#12b886"/><text x="13.5" y="46" font-size="8.5" font-weight="800" fill="#fff" text-anchor="middle" font-family="system-ui,sans-serif">PD15</text>',
+ wrench:'<g transform="rotate(-40 30 30)"><path d="M21 4v11a9 9 0 0 0 18 0V4h-5v10a4 4 0 0 1-8 0V4z" fill="#fab005"/><rect x="25.5" y="21" width="9" height="36" rx="4.5" fill="#fab005"/></g>',
+ board:'<rect x="11" y="9" width="36" height="46" rx="4" fill="#a5683f"/><rect x="15" y="15" width="28" height="36" rx="1.5" fill="#fff"/><rect x="22" y="5" width="14" height="8" rx="2" fill="#868e96"/><rect x="19" y="35" width="5" height="11" rx="1" fill="#12b886"/><rect x="26.5" y="28" width="5" height="18" rx="1" fill="#4c6ef5"/><rect x="34" y="22" width="5" height="24" rx="1" fill="#ff7a59"/>',
+ cv:'<path d="M5 17h18l5 5h27v30a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z" fill="#5f3dc4"/><rect x="11" y="26" width="38" height="25" rx="2.5" fill="#fff"/><text x="30" y="43.5" text-anchor="middle" font-size="12.5" font-weight="800" fill="#5f3dc4" font-family="system-ui,sans-serif">CV</text>',
+ bag:'<path d="M22 21v-7h16v7" fill="none" stroke="#fd7e14" stroke-width="4"/><rect x="10" y="20" width="40" height="34" rx="6" fill="#fd7e14"/><path d="M10 33h40" stroke="#fff" stroke-width="3" opacity=".7"/><rect x="33" y="38" width="11" height="8" rx="1.5" fill="#fff" opacity=".9"/><circle cx="18" cy="56" r="3" fill="#495057"/><circle cx="42" cy="56" r="3" fill="#495057"/>',
+ hi:'<rect x="4" y="10" width="50" height="30" rx="13" fill="#fff" stroke="#e8590c" stroke-width="3"/><path d="M17 38l-3 12 13-11" fill="#fff" stroke="#e8590c" stroke-width="3" stroke-linejoin="round"/><path d="M15 36.5h14" stroke="#fff" stroke-width="4"/><text x="29" y="30.5" text-anchor="middle" font-size="15" font-weight="800" fill="#e8590c" font-family="system-ui,sans-serif">Hi!</text>'
+};
+const SCN={
+ Cf:{c:'#b08968',p:'cup',bg:'<path d="M136 62h6a9 9 0 0 1 0 18h-6" fill="none" stroke="#b08968" stroke-width="5"/><path d="M96 56h40v24a12 12 0 0 1-12 12h-16a12 12 0 0 1-12-12z" fill="#b08968"/><path d="M106 46q-5-7 0-14t0-14M118 46q-5-7 0-14t0-14" stroke="#b08968" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="68" cy="82" rx="9" ry="6" fill="#7f5539" transform="rotate(-25 68 82)"/><ellipse cx="50" cy="72" rx="8" ry="5.5" fill="#7f5539" transform="rotate(20 50 72)"/><path d="M152 16l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#f4b400"/>'},
+ Rm:{c:'#12b886',p:'key',bg:'<rect x="98" y="12" width="48" height="84" rx="4" fill="#12b886"/><g fill="#fff"><rect x="106" y="22" width="11" height="11" rx="2"/><rect x="127" y="22" width="11" height="11" rx="2"/><rect x="106" y="40" width="11" height="11" rx="2"/><rect x="127" y="40" width="11" height="11" rx="2"/><rect x="106" y="58" width="11" height="11" rx="2"/><rect x="127" y="58" width="11" height="11" rx="2"/><rect x="115" y="76" width="14" height="20" rx="2"/></g><circle cx="58" cy="64" r="12" fill="none" stroke="#f4b400" stroke-width="6"/><path d="M69 64h20M84 64v9M77 64v7" stroke="#f4b400" stroke-width="6" stroke-linecap="round"/>'},
+ Fx:{c:'#fab005',p:'wrench',bg:'<g transform="rotate(-40 80 50)"><path d="M68 10v15a12 12 0 0 0 24 0V10h-7v14a5 5 0 0 1-10 0V10z" fill="#fab005"/><rect x="74" y="34" width="12" height="56" rx="6" fill="#fab005"/></g><rect x="116" y="12" width="30" height="50" rx="7" fill="#495057"/><rect x="120" y="19" width="22" height="34" rx="2" fill="#a5d8ff"/><path d="M106 26q-7 9 0 18M98 20q-12 15 0 30" stroke="#495057" stroke-width="3.5" fill="none" stroke-linecap="round"/>'},
+ Mt:{c:'#4c6ef5',p:'board',bg:'<rect x="68" y="10" width="84" height="56" rx="5" fill="#fff" stroke="#4c6ef5" stroke-width="4"/><path d="M110 66v20M96 94l14-8 14 8" stroke="#4c6ef5" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="82" y="40" width="11" height="18" fill="#12b886"/><rect x="99" y="30" width="11" height="28" fill="#4c6ef5"/><rect x="116" y="20" width="11" height="38" fill="#ff7a59"/><path d="M82 24h14" stroke="#adb5bd" stroke-width="3" stroke-linecap="round"/><rect x="14" y="56" width="42" height="24" rx="11" fill="#4c6ef5" opacity=".7"/><path d="M26 80l-3 9 11-9z" fill="#4c6ef5" opacity=".7"/>'},
+ Jb:{c:'#5f3dc4',p:'cv',bg:'<path d="M104 40v-8a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4v8" fill="none" stroke="#5f3dc4" stroke-width="5"/><rect x="84" y="40" width="64" height="46" rx="7" fill="#5f3dc4"/><rect x="84" y="57" width="64" height="5" fill="#fff" opacity=".5"/><rect x="40" y="20" width="34" height="46" rx="4" fill="#fff" stroke="#5f3dc4" stroke-width="3"/><path d="M47 32h20M47 40h20M47 48h14" stroke="#adb5bd" stroke-width="3" stroke-linecap="round"/>'},
+ Tr:{c:'#1c7ed6',p:'bag',bg:'<g transform="rotate(-18 110 36)"><ellipse cx="110" cy="36" rx="34" ry="7" fill="#1c7ed6"/><path d="M108 36l-14-25h8l20 25z" fill="#1c7ed6"/><path d="M108 36l-14 25h8l20-25z" fill="#1c7ed6"/><path d="M82 36l-8-12h5l10 12z" fill="#1c7ed6"/></g><path d="M127 66v-6h12v6" fill="none" stroke="#fd7e14" stroke-width="4"/><rect x="118" y="65" width="30" height="30" rx="5" fill="#fd7e14"/><path d="M60 94c-10-12-14-18-14-24a14 14 0 0 1 28 0c0 6-4 12-14 24z" fill="#e8590c"/><circle cx="60" cy="70" r="5" fill="#fff"/><path d="M18 64q20-16 40-2" stroke="#1c7ed6" stroke-dasharray="4 5" stroke-width="3" fill="none"/>'},
+ Hi:{c:'#e8590c',p:'hi',bg:'<rect x="16" y="26" width="46" height="26" rx="12" fill="#e8590c"/><path d="M28 52l-4 10 12-10z" fill="#e8590c"/><text x="39" y="45" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">Hi!</text><path d="M92 56h24v18a8 8 0 0 1-8 8h-8a8 8 0 0 1-8-8z" fill="#e8590c"/><path d="M122 56h24v18a8 8 0 0 1-8 8h-8a8 8 0 0 1-8-8z" fill="#ffa94d"/><path d="M104 48q-4-6 0-12M134 48q-4-6 0-12" stroke="#e8590c" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M84 90h68" stroke="#e8590c" stroke-width="3" stroke-linecap="round"/>'},
+ Ch:{c:'#12b886',p:'',bg:'<rect x="70" y="14" width="56" height="30" rx="13" fill="#12b886"/><path d="M84 44l-4 10 12-10z" fill="#12b886"/><circle cx="86" cy="29" r="3.5" fill="#fff"/><circle cx="98" cy="29" r="3.5" fill="#fff"/><circle cx="110" cy="29" r="3.5" fill="#fff"/><rect x="100" y="56" width="48" height="26" rx="12" fill="#4c6ef5"/><path d="M136 82l4 9-12-9z" fill="#4c6ef5"/><path d="M40 70V46l16-4v22" stroke="#ff7a59" stroke-width="4" fill="none"/><circle cx="36" cy="72" r="6" fill="#ff7a59"/><circle cx="52" cy="68" r="6" fill="#ff7a59"/><path d="M152 12l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#f4b400"/>'},
+ own:{c:'#7048e8',p:'',bg:'<rect x="76" y="20" width="60" height="30" rx="13" fill="#7048e8"/><path d="M92 50l-4 10 12-10z" fill="#7048e8"/><path d="M90 35h32" stroke="#fff" stroke-width="4" stroke-linecap="round"/><g transform="translate(126 52)"><circle cx="10" cy="10" r="10" fill="#ffd54a"/><rect x="5" y="19" width="10" height="7" rx="2" fill="#9aa0ad"/></g><path d="M40 74l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#f4b400"/>'}
+};
+SCN.Lt=SCN.Ch;
+function stageScene(sc){const k=sc&&SCN[sc.ic]?sc.ic:'own',d=SCN[k],st=$('#stage');st.dataset.sc=k;st.style.setProperty('--sct',d.c);
+  $('#scBg').innerHTML='<svg viewBox="0 0 160 100" preserveAspectRatio="xMaxYMid meet">'+d.bg+'</svg>';$('#kuiProp').innerHTML=d.p?PROPS[d.p]:'';mood()}
+/* home hero by time of day */
+const TOD={
+ morning:'<circle cx="300" cy="150" r="74" fill="#ffd27a" opacity=".22"/><circle cx="300" cy="150" r="44" fill="#ffe3a3" opacity=".35"/><g class="cl"><path d="M28 40a12 12 0 0 1 22-6 14 14 0 0 1 26 6 10 10 0 0 1-2 20H32a10 10 0 0 1-4-20z" fill="#fff" opacity=".16"/></g><g class="cl cl2"><path d="M168 22a9 9 0 0 1 16-4 10 10 0 0 1 19 4 7 7 0 0 1-1 14h-31a7 7 0 0 1-3-14z" fill="#fff" opacity=".13"/></g>',
+ day:'<g transform="translate(322 34)"><g class="ray" stroke="#ffe066" stroke-width="4" stroke-linecap="round" opacity=".7"><path d="M0-34v-10M0 34v10M-34 0h-10M34 0h10M-24-24l-7-7M24 24l7 7M-24 24l-7 7M24-24l7-7"/></g><circle r="22" fill="#ffe066" opacity=".9"/></g><g class="cl"><path d="M24 44a12 12 0 0 1 22-6 14 14 0 0 1 26 6 10 10 0 0 1-2 20H28a10 10 0 0 1-4-20z" fill="#fff" opacity=".22"/></g><g class="cl cl2"><path d="M190 28a9 9 0 0 1 16-4 10 10 0 0 1 19 4 7 7 0 0 1-1 14h-31a7 7 0 0 1-3-14z" fill="#fff" opacity=".18"/></g>',
+ evening:'<circle cx="296" cy="196" r="62" fill="#ffb36b" opacity=".35"/><circle cx="296" cy="196" r="38" fill="#ffc98a" opacity=".45"/><g class="bird" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".55"><path d="M196 40q6-6 12 0q6-6 12 0"/><path d="M228 26q4-4 8 0q4-4 8 0"/></g>',
+ night:'<path d="M334 18a22 22 0 1 0 14 38 18 18 0 1 1-14-38z" fill="#fff3bf" opacity=".9"/><g fill="#fff"><circle class="tw" cx="40" cy="22" r="2"/><circle class="tw" cx="96" cy="14" r="1.6"/><circle class="tw" cx="170" cy="30" r="2.2"/><circle class="tw" cx="226" cy="12" r="1.6"/><circle class="tw" cx="262" cy="50" r="1.8"/><circle class="tw" cx="20" cy="70" r="1.4"/><circle class="tw" cx="300" cy="86" r="1.6"/></g>'
+};
+function heroTod(h){const k=h>=5&&h<11?'morning':h>=11&&h<17?'day':h>=17&&h<20?'evening':'night';const hr=$('#hero');if(!hr||hr.dataset.tod===k)return;hr.dataset.tod=k;
+  $('#tod').innerHTML='<svg viewBox="0 0 360 200" preserveAspectRatio="xMaxYMid slice">'+TOD[k]+'</svg>';$('#heroProp').innerHTML=k==='morning'?PROPS.cup:''}
+/* v3.10.0: the mic ring follows your real voice volume. A second, local-only mic stream feeds an analyser (nothing is
+   recorded or sent). Thai-mix already runs two Azure mics, so it skips this. Any failure = old animation. */
+const MLV={on:false,tk:0,st:null,src:null,an:null,raf:0,v:0,buf:null};
+async function lvlStart(){if(MLV.on||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return;MLV.on=true;const tk=++MLV.tk;
+  try{unlock();if(!actx)throw new Error('no ctx');const st=await navigator.mediaDevices.getUserMedia({audio:true});
+    if(tk!==MLV.tk||!MLV.on||!rec){st.getTracks().forEach(t=>t.stop());return}
+    if(actx.state==='suspended'){try{await actx.resume()}catch(e){}}
+    MLV.st=st;MLV.src=actx.createMediaStreamSource(st);MLV.an=actx.createAnalyser();MLV.an.fftSize=512;MLV.src.connect(MLV.an);MLV.buf=new Uint8Array(MLV.an.fftSize);
+    const mb=$('#micBtn');mb.classList.add('lv');
+    const f=()=>{if(tk!==MLV.tk||!MLV.an)return;MLV.an.getByteTimeDomainData(MLV.buf);let q=0;for(let i=0;i<MLV.buf.length;i++){const d=(MLV.buf[i]-128)/128;q+=d*d}const t=Math.min(1,Math.sqrt(q/MLV.buf.length)*5);MLV.v+=(t>MLV.v?.55:.14)*(t-MLV.v);mb.style.setProperty('--lv',MLV.v.toFixed(3));MLV.raf=requestAnimationFrame(f)};f();
+  }catch(e){if(tk===MLV.tk)lvlStop()}}
+function lvlStop(){MLV.on=false;MLV.tk++;cancelAnimationFrame(MLV.raf);try{MLV.src&&MLV.src.disconnect()}catch(e){}try{MLV.st&&MLV.st.getTracks().forEach(t=>t.stop())}catch(e){}MLV.st=MLV.src=MLV.an=null;MLV.v=0;const mb=$('#micBtn');if(mb){mb.classList.remove('lv');mb.style.removeProperty('--lv')}}
+
 
 /* ---------- utils ---------- */
-const toast=(t,ms=2600)=>{const x=$('#toast');x.textContent=tr(t);x.classList.add('on');clearTimeout(x._t);x._t=setTimeout(()=>x.classList.remove('on'),ms)};
+const toast=(t,ms=2600)=>{const x=$('#toast');x.classList.remove('top');x.textContent=tr(t);x.classList.add('on');clearTimeout(x._t);x._t=setTimeout(()=>x.classList.remove('on'),ms)};
 const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>dkey(new Date());
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 function streak(){let n=0;const d=new Date();if(!stats.days[today()])d.setDate(d.getDate()-1);while(stats.days[dkey(d)]){n++;d.setDate(d.getDate()-1)}return n}
-function addMinutes(m){const k=today();stats.days[k]=(stats.days[k]||0)+m;saveAll()}
+function addMinutes(m){const k=today(),g=+cfg.goalMin||10,b=stats.days[k]||0;stats.days[k]=b+m;saveAll();if(b<g&&b+m>=g)cheer(tr('ครบเป้าหมายวันนี้แล้วค่ะ! เก่งมาก'))}
 function applyTheme(){if(cfg.theme==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=cfg.theme}
 applyTheme();
 const TABV=['home','practiceTab','review','progress'];
@@ -599,47 +813,65 @@ function show(id){
   ({home:renderHome,review:renderReview,progress:renderProgress,practiceTab:renderPracticeTab,settings:fillSet})[id]?.();
 }
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
-let prepT=0,lessonTok=0;
-const PREP_SVG=`<svg class="kui prepsv" viewBox="0 0 300 250" aria-hidden="true">
-<defs><radialGradient id="prepGlow"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".6" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
-<circle cx="150" cy="118" r="128" fill="url(#prepGlow)"/>
-<g class="pf pf1"><rect x="16" y="66" width="32" height="32" rx="10" fill="#4c6ef5"/><text x="32" y="89" font-size="19" font-weight="700" fill="#fff" text-anchor="middle" font-family="system-ui,sans-serif">A</text></g>
-<g class="pf pf2"><rect x="254" y="44" width="32" height="32" rx="10" fill="#ff7a59"/><text x="270" y="67" font-size="19" font-weight="700" fill="#fff" text-anchor="middle" font-family="system-ui,sans-serif">b</text></g>
-<g class="pf pf3"><rect x="246" y="100" width="28" height="28" rx="9" fill="#12b886"/><path d="M253 114l4.5 4.5 9-10" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
-<path class="spk" d="M62 28l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffd54a"/>
-<path class="spk spk2" d="M30 112l2.2 6 6 2.2-6 2.2-2.2 6-2.2-6-6-2.2 6-2.2z" fill="#ffd54a"/>
-<use href="#kru" x="50" y="0" width="200" height="200"/>
-<path d="M26 172H274L294 200H6Z" fill="#d9a074"/>
-<path d="M26 172H274L276 175H24Z" fill="#e8b88f"/>
-<path d="M6 200H294V207H6Z" fill="#b57c52"/>
-<path d="M14 207H286V236q0 6-6 6H20q-6 0-6-6Z" fill="#9c6a48"/>
-<rect x="134" y="217" width="32" height="7" rx="3.5" fill="#7a5034"/>
-<rect x="26" y="177" width="60" height="11" rx="2.5" fill="#4c6ef5"/><rect x="80" y="179" width="4" height="7" fill="#f6f3ee"/>
-<rect x="31" y="166" width="52" height="11" rx="2.5" fill="#ff7a59"/><rect x="77" y="168" width="4" height="7" fill="#f6f3ee"/>
-<rect x="27" y="155" width="56" height="11" rx="2.5" fill="#12b886"/><rect x="77" y="157" width="4" height="7" fill="#f6f3ee"/>
-<circle cx="55" cy="146" r="9" fill="#e8453c"/><circle cx="52" cy="143" r="2.4" fill="#fff" opacity=".55"/><path d="M55 137q1-5 4-7" stroke="#5a3d2b" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M57 136q6-6 11-2q-5 5-11 2z" fill="#2fb34a"/>
-<path d="M216 175H266L272 183H210Z" fill="#fff" stroke="#e3ddd3"/><path d="M210 183H272V193H210Z" fill="#fff" stroke="#e3ddd3"/><path d="M211 186.5H271M211 189.8H271" stroke="#e3ddd3"/>
-<path d="M118 176H182L190 197H110Z" fill="#fff" stroke="#e3ddd3"/>
-<path class="wl wl1" d="M136 181H172" pathLength="1" stroke="#4c6ef5" stroke-width="2.2" stroke-linecap="round"/>
-<path class="wl wl2" d="M134 186H176" pathLength="1" stroke="#4c6ef5" stroke-width="2.2" stroke-linecap="round"/>
-<path class="wl wl3" d="M132 191H160" pathLength="1" stroke="#ff7a59" stroke-width="2.2" stroke-linecap="round"/>
-<path class="fly" d="M118 176H182L190 197H110Z" fill="#fff" stroke="#e3ddd3"/>
-<ellipse cx="104" cy="183" rx="12" ry="8" fill="#fff" stroke="#e2d8cc" stroke-width="1.3"/><path d="M99 187v-3M104 188v-3M109 187v-3" stroke="#d9cfc4" stroke-width="1.4" stroke-linecap="round"/>
-<g class="pen"><g transform="translate(176 186) rotate(-50)"><path d="M0 0L9-3.6V3.6Z" fill="#f3c98b"/><path d="M0 0L3.2-1.3V1.3Z" fill="#333"/><rect x="9" y="-3.6" width="27" height="7.2" fill="#ffd54a"/><rect x="9" y="-1" width="27" height="2" fill="#f2b900" opacity=".6"/><rect x="36" y="-3.6" width="4" height="7.2" fill="#b8b8b8"/><rect x="40" y="-3.6" width="6" height="7.2" rx="2.2" fill="#f48fab"/></g>
-<ellipse cx="184" cy="177" rx="11.5" ry="8" fill="#fff" stroke="#e2d8cc" stroke-width="1.3"/><path d="M179 181v-3M184 182v-3M189 181v-3" stroke="#d9cfc4" stroke-width="1.4" stroke-linecap="round"/></g>
-</svg>`;
+let prepT=0,prepTok=0;
+/* v3.9.11/v3.10.0: "Kui is working on it" scenes shown while the AI prepares something.
+   Kui herself is the real inlined character (same markings as everywhere), the props around her change by pose:
+   lesson = writing at her desk, idea = light bulb + speech bubbles, review = magnifier + check marks + chart. */
+const PREP_DESK='<path d="M26 172H274L294 200H6Z" fill="#d9a074"/><path d="M26 172H274L276 175H24Z" fill="#e8b88f"/><path d="M6 200H294V207H6Z" fill="#b57c52"/><path d="M14 207H286V236q0 6-6 6H20q-6 0-6-6Z" fill="#9c6a48"/><rect x="134" y="217" width="32" height="7" rx="3.5" fill="#7a5034"/>';
+const PAW=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="11.5" ry="8" fill="#fff" stroke="#e2d8cc" stroke-width="1.3"/><path d="M${x-5} ${y+4}v-3M${x} ${y+5}v-3M${x+5} ${y+4}v-3" stroke="#d9cfc4" stroke-width="1.4" stroke-linecap="round"/>`;
+const PREP_SPARK='<path class="spk" d="M62 28l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffd54a"/><path class="spk spk2" d="M30 112l2.2 6 6 2.2-6 2.2-2.2 6-2.2-6-6-2.2 6-2.2z" fill="#ffd54a"/>';
+const PREP_PAPER='<path d="M118 176H182L190 197H110Z" fill="#fff" stroke="#e3ddd3"/>';
+function prepSvg(pose){
+  const glow='<defs><radialGradient id="prepGlow"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".6" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><circle cx="150" cy="118" r="128" fill="url(#prepGlow)"/>';
+  const kui='<svg x="50" y="0" width="200" height="200" viewBox="0 0 200 200" overflow="visible">'+KRU+'</svg>';
+  let back='',front='';
+  if(pose==='idea'){
+    front='<g class="bulb"><g class="rays" stroke="#ffd54a" stroke-width="3" stroke-linecap="round"><path d="M52 12V5M31 20l-5-5M73 20l5-5M25 40h-7M79 40h7"/></g><circle cx="52" cy="38" r="16" fill="#ffe066" stroke="#e0b000" stroke-width="2"/><path d="M46 44q6-8 12 0" stroke="#e0b000" stroke-width="2" fill="none"/><rect x="45" y="53" width="14" height="9" rx="2" fill="#9aa0ad"/><path d="M45 57.5h14" stroke="#7b8190" stroke-width="1.5"/></g>'
+      +'<g class="bb bb1"><rect x="4" y="100" width="66" height="30" rx="12" fill="#fff" stroke="#d9e0ff" stroke-width="1.5"/><path d="M56 128l15 11-3-12z" fill="#fff"/><text x="37" y="120.5" text-anchor="middle" font-size="15" font-weight="700" fill="#4c6ef5" font-family="system-ui,sans-serif">Hi!</text></g>'
+      +'<g class="bb bb2"><rect x="230" y="84" width="66" height="30" rx="12" fill="#fff" stroke="#ffd8cc" stroke-width="1.5"/><path d="M244 112l-15 11 3-12z" fill="#fff"/><text x="263" y="104.5" text-anchor="middle" font-size="15" font-weight="700" fill="#ff7a59" font-family="system-ui,sans-serif">Sure!</text></g>'
+      +'<path class="spk" d="M246 30l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffd54a"/>';
+  }else if(pose==='review'){
+    back='<g class="pf pf1"><rect x="16" y="62" width="32" height="32" rx="10" fill="#ffd54a"/><path d="M32 68l3 6.5 7 .8-5.2 4.8 1.4 7-6.2-3.5-6.2 3.5 1.4-7-5.2-4.8 7-.8z" fill="#fff"/></g>'
+      +'<g class="pf pf3"><rect x="252" y="56" width="30" height="30" rx="9" fill="#12b886"/><path d="M259 71l4.5 4.5 9-10" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>'+PREP_SPARK;
+    front=PREP_DESK
+      +'<path d="M68 166h5a8 8 0 0 1 0 16h-5" fill="none" stroke="#ff7a59" stroke-width="4"/><path d="M38 160h30v22q0 7-7 7H45q-7 0-7-7Z" fill="#ff7a59"/><rect x="38" y="167" width="30" height="5" fill="#fff" opacity=".85"/>'
+      +'<g class="stm" stroke="#b9b0a4" stroke-width="3" fill="none" stroke-linecap="round"><path d="M47 153q-5-6 0-12t0-12"/><path d="M58 153q-5-6 0-12t0-12"/></g>'
+      +PREP_PAPER+'<path d="M137 181H172M136 186H176M135 191H166" stroke="#d6cfc4" stroke-width="2" stroke-linecap="round"/>'
+      +'<path class="ck ck1" d="M123 180.5l2.5 2.5 5.5-5.5" pathLength="1" stroke="#12b886" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+      +'<path class="ck ck2" d="M122 185.5l2.5 2.5 5.5-5.5" pathLength="1" stroke="#12b886" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+      +'<path class="ck ck3" d="M121 190.5l2.5 2.5 5.5-5.5" pathLength="1" stroke="#12b886" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+      +PAW(104,183)
+      +'<path d="M212 190.5H276" stroke="#b57c52" stroke-width="2"/><rect class="gb" x="218" y="170" width="13" height="20" rx="3" fill="#4c6ef5"/><rect class="gb gb2" x="236" y="160" width="13" height="30" rx="3" fill="#12b886"/><rect class="gb gb3" x="254" y="150" width="13" height="40" rx="3" fill="#ff7a59"/>'
+      +'<g class="mag"><circle cx="150" cy="184" r="10" fill="#d0ebff" fill-opacity=".55" stroke="#5c677d" stroke-width="3.5"/><path d="M157 177l14-15" stroke="#7a5034" stroke-width="5" stroke-linecap="round"/>'+PAW(175,159)+'</g>';
+  }else{
+    back='<g class="pf pf1"><rect x="16" y="66" width="32" height="32" rx="10" fill="#4c6ef5"/><text x="32" y="89" font-size="19" font-weight="700" fill="#fff" text-anchor="middle" font-family="system-ui,sans-serif">A</text></g>'
+      +'<g class="pf pf2"><rect x="254" y="44" width="32" height="32" rx="10" fill="#ff7a59"/><text x="270" y="67" font-size="19" font-weight="700" fill="#fff" text-anchor="middle" font-family="system-ui,sans-serif">b</text></g>'
+      +'<g class="pf pf3"><rect x="246" y="100" width="28" height="28" rx="9" fill="#12b886"/><path d="M253 114l4.5 4.5 9-10" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>'+PREP_SPARK;
+    front=PREP_DESK
+      +'<rect x="26" y="177" width="60" height="11" rx="2.5" fill="#4c6ef5"/><rect x="80" y="179" width="4" height="7" fill="#f6f3ee"/><rect x="31" y="166" width="52" height="11" rx="2.5" fill="#ff7a59"/><rect x="77" y="168" width="4" height="7" fill="#f6f3ee"/><rect x="27" y="155" width="56" height="11" rx="2.5" fill="#12b886"/><rect x="77" y="157" width="4" height="7" fill="#f6f3ee"/>'
+      +'<circle cx="55" cy="146" r="9" fill="#e8453c"/><circle cx="52" cy="143" r="2.4" fill="#fff" opacity=".55"/><path d="M55 137q1-5 4-7" stroke="#5a3d2b" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M57 136q6-6 11-2q-5 5-11 2z" fill="#2fb34a"/>'
+      +'<path d="M216 175H266L272 183H210Z" fill="#fff" stroke="#e3ddd3"/><path d="M210 183H272V193H210Z" fill="#fff" stroke="#e3ddd3"/><path d="M211 186.5H271M211 189.8H271" stroke="#e3ddd3"/>'
+      +PREP_PAPER
+      +'<path class="wl wl1" d="M136 181H172" pathLength="1" stroke="#4c6ef5" stroke-width="2.2" stroke-linecap="round"/><path class="wl wl2" d="M134 186H176" pathLength="1" stroke="#4c6ef5" stroke-width="2.2" stroke-linecap="round"/><path class="wl wl3" d="M132 191H160" pathLength="1" stroke="#ff7a59" stroke-width="2.2" stroke-linecap="round"/>'
+      +'<path class="fly" d="M118 176H182L190 197H110Z" fill="#fff" stroke="#e3ddd3"/>'+PAW(104,183)
+      +'<g class="pen"><g transform="translate(176 186) rotate(-50)"><path d="M0 0L9-3.6V3.6Z" fill="#f3c98b"/><path d="M0 0L3.2-1.3V1.3Z" fill="#333"/><rect x="9" y="-3.6" width="27" height="7.2" fill="#ffd54a"/><rect x="9" y="-1" width="27" height="2" fill="#f2b900" opacity=".6"/><rect x="36" y="-3.6" width="4" height="7.2" fill="#b8b8b8"/><rect x="40" y="-3.6" width="6" height="7.2" rx="2.2" fill="#f48fab"/></g>'+PAW(184,177)+'</g>';
+  }
+  return '<svg class="kui prepsv" viewBox="0 0 300 250" aria-hidden="true">'+glow+back+kui+front+'</svg>';
+}
 const prepOn=()=>$('#sheet').classList.contains('prep');
-function prepSheet(title,steps){
-  openSheet(p=>{const w=el('div','prep');w.innerHTML=PREP_SVG;
-    const st=el('p','prepS',steps[0]||'');const bar=el('div','prepBar');bar.append(el('i'));
-    const x=el('button','btn g',tr('ยกเลิก'));x.onclick=closeSheet;
-    w.append(el('h3','prepT',title),st,bar,x);p.append(w);
-    let k=0;prepT=setInterval(()=>{if(steps.length<2)return;st.classList.add('fade');setTimeout(()=>{k=Math.min(k+1,steps.length-1);st.textContent=steps[k];st.classList.remove('fade')},250)},1900);
-  });
+function prepEl(title,steps,pose){
+  const w=el('div','prep'+(pose==='idea'?'':' thinking'));w.innerHTML=prepSvg(pose);
+  const st=el('p','prepS',steps[0]||'');const bar=el('div','prepBar');bar.append(el('i'));
+  w.append(el('h3','prepT',title),st,bar);
+  let k=0;w._t=setInterval(()=>{if(!w.isConnected||w.classList.contains('done')){clearInterval(w._t);return}if(k>=steps.length-1)return;st.classList.add('fade');setTimeout(()=>{if(w.classList.contains('done'))return;k=Math.min(k+1,steps.length-1);st.textContent=steps[k];st.classList.remove('fade')},250)},1900);
+  return w;
+}
+function prepSheet(title,steps,pose){
+  openSheet(p=>{const w=prepEl(title,steps,pose||'lesson');const x=el('button','btn g',tr('ยกเลิก'));x.onclick=closeSheet;w.append(x);p.append(w);prepT=w._t});
   $('#sheet').classList.add('prep');
 }
-function prepDone(msg){clearInterval(prepT);const w=document.querySelector('#panel .prep');if(!w)return Promise.resolve();
-  w.classList.add('done');const t=w.querySelector('.prepT');if(t&&msg)t.textContent=msg;const st=w.querySelector('.prepS');if(st)st.textContent='';
+function prepDone(msg,w){w=w||document.querySelector('#panel .prep');if(!w)return Promise.resolve();clearInterval(w._t);
+  w.classList.add('done');const t=w.querySelector('.prepT');if(t&&msg)t.textContent=msg;const st=w.querySelector('.prepS');if(st){st.classList.remove('fade');st.textContent=''}
   return new Promise(r=>setTimeout(r,480))}
 function openSheet(build){const p=$('#panel');p.innerHTML='';clearInterval(prepT);$('#sheet').classList.remove('prep');build(p);$('#sheet').classList.add('on')}
 function closeSheet(){clearInterval(prepT);$('#sheet').classList.remove('on','prep');if(rec){stopRec();}}
@@ -813,7 +1045,7 @@ async function startRec(ref,onLive,lang,dual){lang=lang||'en-US';
    After the wait (max 1.5 s, 3 s in "repeat after Kui") the mic is closed in the background and any unfinished
    words are used as live text without a score. fast=true (continuous mode, silence timer fired): no waiting. */
 async function stopRec(fast){
-  const r=rec;if(!r)return null;rec=null;recStopping=true;
+  const r=rec;if(!r)return null;rec=null;recStopping=true;lvlStop();
   tmStart();
   const b=r._b||buf;
   if(TM&&b.t0){TM.x={az:Math.round(b.azLag),up:b.sent>0?Math.max(0,Math.round(performance.now()-b.t0-b.sent/32)):null,lite:b.lite,loop:Math.round(b.loop)}}
@@ -850,7 +1082,7 @@ function renderHome(){
   const h=new Date().getHours();$('#heroT').textContent=(h<12?tr('อรุณสวัสดิ์ค่ะ'):h<17?tr('สวัสดีตอนบ่ายค่ะ'):tr('สวัสดีตอนเย็นค่ะ'))+tr(' พร้อมฝึกพูดไหมคะ');
   const done=Math.round(stats.days[today()]||0),goal=+cfg.goalMin||10;
   $('#ringFg').setAttribute('stroke-dashoffset',226-226*Math.min(1,done/goal));$('#ringT').textContent=done+'/'+goal;
-  $('#kStreak').textContent=streak();$('#kSess').textContent=stats.sessions||0;const lp=lastPron();$('#kPron').textContent=lp!=null?lp:'-';
+  heroTod(h);{const st=streak();$('#kStreak').innerHTML=(st>0?'<span class="flame mini on">'+FLAME+'</span>':'')+st}$('#kSess').textContent=stats.sessions||0;const lp=lastPron();$('#kPron').textContent=lp!=null?lp:'-';
   const ft=$('#focusTags');ft.innerHTML='';const ws=weakSounds().slice(0,3),wg=weakGram().slice(0,3);
   if(!ws.length&&!wg.length)ft.append(el('span','mute',tr('ฝึกคุยสัก 2-3 ครั้ง ครูกุยจะเริ่มจับจุดที่ควรฝึกให้ค่ะ')));
   ws.forEach(x=>{const dw=drillWords(x.ph);const b=el('button','tag bad',tr('เสียง /')+x.ph+'/'+(dw?' · '+dw[0]:''));b.onclick=()=>drill(x.ph);ft.append(b)});
@@ -859,7 +1091,7 @@ function renderHome(){
 }
 document.querySelectorAll('#starterSeg button').forEach(b=>{b.classList.toggle('on',(cfg.meFirst?'me':'kui')===b.dataset.v);b.onclick=()=>{cfg.meFirst=b.dataset.v==='me';LS.set('lumi_cfg',cfg);document.querySelectorAll('#starterSeg button').forEach(x=>x.classList.toggle('on',x===b))}});
 /* v3.8.8: big "Let's talk" shortcut — straight into free conversation, no scenario to pick */
-$('#talkBtn').onclick=()=>startSession({t:"Let's talk",d:'',role:'a curious, friendly friend who chats about anything the learner wants: daily life, work, hobbies, food, travel, feelings',open:OPENERS,me:ME_OPENERS});
+$('#talkBtn').onclick=()=>startSession({ic:'Lt',t:"Let's talk",d:'',role:'a curious, friendly friend who chats about anything the learner wants: daily life, work, hobbies, food, travel, feelings',open:OPENERS,me:ME_OPENERS});
 $('#customGo').onclick=()=>{const t=$('#customTopic').value.trim();if(!t)return toast(tr('พิมพ์หัวข้อก่อนค่ะ'));startSession({t:t,d:'',role:'a friendly conversation partner talking about this topic (described by the learner, maybe in Thai): '+t,open:null})};
 $('#goSet').onclick=()=>show('settings');
 function setLang(v){if(cfg.lang===v)return;cfg.lang=v;LS.set('lumi_cfg',cfg);location.reload()}
@@ -873,7 +1105,7 @@ async function startSession(sc){
   if(!hasAI()){toast(tr('ใส่ Claude API Key ในหน้าตั้งค่าก่อนค่ะ'));return show('settings')}
   pending=null;clearHF();hidePreview();
   S={sc:sc,msgs:[],start:Date.now(),prons:[],fixes:[]};
-  $('#chatTitle').textContent=sc.t;$('#msgs').innerHTML='';$('#live').textContent='';$('#stageCap').textContent='';
+  $('#chatTitle').textContent=sc.t;stageScene(sc);$('#msgs').innerHTML='';$('#live').textContent='';$('#stageCap').textContent='';
   show('chat');chatStick=true;
   if(cfg.meFirst){
     const m=el('div','m ai');m.style.borderStyle='dashed';
@@ -914,7 +1146,7 @@ async function addAI(text){
 async function say(text){avState('speaking');await speak(text);avState(rec?'listening':'')}
 function addMe(res){
   const m=el('div','m me');const en=el('div','en');renderWords(en,res.words,res.text);m.append(en);
-  if(res.acc!=null){const sc=el('div','scores');[[tr('ออกเสียง'),res.acc],[tr('คล่อง'),res.flu],[tr('จังหวะ'),res.pros]].forEach(([k,v])=>{if(v!=null)sc.append(el('span','sco',k+' '+v))});m.append(sc)}
+  if(res.acc!=null){const sc=el('div','scores'+(res.acc>=90?' wow':''));[[tr('ออกเสียง'),res.acc],[tr('คล่อง'),res.flu],[tr('จังหวะ'),res.pros]].forEach(([k,v])=>{if(v!=null)sc.append(el('span','sco',k+' '+v))});m.append(sc)}
   const fx=el('div','fix');fx.append(el('span','mute',tr('กำลังตรวจประโยค...')));m.append(fx);
   document.querySelectorAll('.redo').forEach(x=>x.remove());
   const rd=el('div','tools redo');const a=el('button','chip',tr('พูดใหม่'));a.onclick=()=>redoLast('speak');const b=el('button','chip',tr('แก้ข้อความ'));b.onclick=()=>redoLast('edit',res);rd.append(a,b);m.append(rd);
@@ -939,7 +1171,7 @@ function renderCorrection(j,fx,res,meEntry){
     const norm=t=>String(t||'').toLowerCase().replace(/[^a-z0-9ก-๙ ]/g,'').replace(/\s+/g,' ').trim();
     fx.innerHTML='';
     if(!res.mixed&&!res.edited&&j.understood&&norm(j.understood)!==norm(res.text)){const u=el('div','mute',tr('กุยเข้าใจว่า: ')+j.understood);u.style.marginBottom='6px';fx.before(u);meEntry.text=j.understood}
-    if(c.ok||!c.corrected){fx.append(el('span','ok',tr('ประโยคนี้ถูกต้องแล้วค่ะ')))}
+    if(c.ok||!c.corrected){fx.append(el('span','ok',tr('ประโยคนี้ถูกต้องแล้วค่ะ')));if(!(res.acc!=null&&res.acc<70))mood('happy',2400)}
     else{
       const tag=GRAM_TH[c.tag]?c.tag:'other';const g=prof.gram[tag]||(prof.gram[tag]={n:0,ex:''});g.n++;g.ex=c.corrected;g.list=(g.list||[]).concat([{w:res.text,r:c.natural||c.corrected,e:c.explain_th||''}]).slice(-6);meEntry.tag=tag;saveAll();
       fx.append(el('div','lbl',tr('ควรพูดว่า')),el('div','',c.corrected));
@@ -953,8 +1185,8 @@ function renderCorrection(j,fx,res,meEntry){
     }
 }
 async function handleTurn(res){
-  if(!res||!res.text){toast(tr('ไม่ได้ยินเสียงค่ะ ลองพูดใหม่'));avState('');return}
-  if(res.acc!=null){S.prons.push(res);track(res.words)}
+  if(!res||!res.text){toast(tr('ไม่ได้ยินเสียงค่ะ ลองพูดใหม่'));avState('');mood('confused',2500);return}
+  if(res.acc!=null){S.prons.push(res);track(res.words);if(res.acc>=85)mood('happy',2800)}
   const fx=addMe(res);const histTxt=transcript();S.msgs.push({role:'me',text:res.text,el:fx._m,res:res});const meEntry=S.msgs[S.msgs.length-1];
   busy=true;avState('thinking');tmMark('ai');const tmRec=TM;
   const base=turnCtx(res,histTxt);
@@ -1019,7 +1251,7 @@ function hidePreview(){clearTimeout(pvT);pvRes=null;const p=$('#preview');p.hidd
 function weakIn(words){return (words||[]).filter(w=>{const pa=w.PronunciationAssessment||{};return pa.AccuracyScore!=null&&pa.AccuracyScore<THR().m}).map(w=>w.Word).slice(0,4)}
 function preview(r){
   hidePreview();
-  if(!r||!r.text){if(cfg.hf){avState('');$('#live').textContent=tr('ไม่ได้ยินเสียงพูด กดไมค์เมื่อพร้อมพูดต่อนะคะ')}else toast(tr('ไม่ได้ยินเสียงค่ะ ลองพูดใหม่'));avState('');return}
+  if(!r||!r.text){if(cfg.hf){avState('');$('#live').textContent=tr('ไม่ได้ยินเสียงพูด กดไมค์เมื่อพร้อมพูดต่อนะคะ')}else toast(tr('ไม่ได้ยินเสียงค่ะ ลองพูดใหม่'));avState('');mood('confused',2500);return}
   if(REDO_RE.test(r.text)&&r.text.split(/\s+/).length<=8){
     const last=lastMeIndex();
     if(last>=0&&!busy){undoTurn(last);toast(tr('ได้ค่ะ ทิ้งประโยคก่อนหน้าแล้ว พูดใหม่ได้เลย'))}else toast(tr('พูดใหม่ได้เลยค่ะ'));
@@ -1028,7 +1260,7 @@ function preview(r){
   const pm=cfg.pvMode||'auto';
   const unsure=r.conf!=null?r.conf<0.6:weakIn(r.words).length>=2;
   if(pm==='never'||(pm==='auto'&&!unsure&&!r.mixed)||(pm==='auto'&&r.mixed)){handleTurn(r);return}
-  pvRes=r;avState('');
+  pvRes=r;avState('');mood(unsure?'confused':'',3000);
   const p=$('#preview');p.innerHTML='';
   p.append(el('div','lbl',tr('กุยได้ยินว่า')));const en=el('div','en');renderWords(en,r.words,r.text);p.append(en);
   const wk=weakIn(r.words);
@@ -1088,7 +1320,7 @@ async function micStart(mode,target){
   const lang=hfMode==='practice'?'en-US':(cfg.mixed?'th-TH':'en-US');rec_mixed=hfMode==='turn'&&!!cfg.mixed;
   try{await startRec(hfMode==='practice'?hfTarget:'',t=>$('#live').textContent=t,lang,rec_mixed)}
   catch(e){rec=null;clearHF();toast(e.message,4000);return}
-  $('#micBtn').classList.add('rec');avState('listening');
+  $('#micBtn').classList.add('rec');avState('listening');if(!rec_mixed)lvlStart();
   if(cfg.hf){hfListening=true;hfIdle();$('#live').textContent=hfMode==='practice'?tr('พูดประโยคเต็มตามกุยได้เลยค่ะ'):tr('พูดได้เลย หยุดคิดได้ ')+hfLv(+cfg.hfPause||3)+tr(' วินาที แล้วกุยจะตอบเองค่ะ')}
   else $('#live').textContent=tr('พูดได้เลย พูดจบแล้วกดไมค์อีกครั้งค่ะ');
 }
@@ -1145,12 +1377,14 @@ $('#helpBtn').onclick=()=>openSheet(p=>{
     catch(e){out.innerHTML='';out.append(el('p','mute',e.message))}s.disabled=false};
   p.append(s,out);setTimeout(()=>t.focus(),50);
 });
-function suggest(aiText){openSheet(async p=>{
-  sheetHead(p,tr('ตัวอย่างคำตอบ'));const box=el('div');box.append(el('p','mute',tr('กำลังคิด...')));p.append(box);
-  try{const j=await ai(`Give 2 short example answers a learner (level: ${LEVEL[cfg.level]}) could say in reply to: ${JSON.stringify(aiText)}. Context role: ${S.sc.role}. Return JSON {"items":[{"en":"","th":""}]}`);
-    box.innerHTML='';(j.items||[]).forEach(it=>{const c=el('div','card');c.style.marginBottom='8px';c.append(el('div','',it.en),el('div','mute',it.th||''));const r=el('div','tools');const a=el('button','chip',tr('ฟัง'));a.onclick=()=>speak(it.en);const b=el('button','chip',tr('ลองพูดตาม'));b.onclick=()=>practice(it.en,{send:true});r.append(a,b);c.append(r);box.append(c)})}
-  catch(e){box.innerHTML='';box.append(el('p','mute',e.message))}
-})}
+function suggest(aiText){const tok=++prepTok,ok=()=>tok===prepTok&&prepOn(),role=S&&S.sc?S.sc.role:'a friendly conversation partner';
+  prepSheet(tr('ครูกุยกำลังคิดตัวอย่างคำตอบ'),[tr('กำลังอ่านประโยคล่าสุด...'),tr('กำลังคิดคำตอบที่พูดได้จริง...'),tr('เกือบเสร็จแล้วค่ะ...')],'idea');
+  ai(`Give 2 short example answers a learner (level: ${LEVEL[cfg.level]}) could say in reply to: ${JSON.stringify(aiText)}. Context role: ${role}. Return JSON {"items":[{"en":"","th":""}]}`)
+  .then(j=>{if(ok())openSheet(p=>{sheetHead(p,tr('ตัวอย่างคำตอบ'));const box=el('div');p.append(box);
+    (Array.isArray(j.items)?j.items:[]).filter(it=>it&&it.en).forEach(it=>{const c=el('div','card');c.style.marginBottom='8px';c.append(el('div','',it.en),el('div','mute',it.th||''));const r=el('div','tools');const a=el('button','chip',tr('ฟัง'));a.onclick=()=>speak(it.en);const b=el('button','chip',tr('ลองพูดตาม'));b.onclick=()=>practice(it.en,{send:true});r.append(a,b);c.append(r);box.append(c)});
+    if(!box.children.length)box.append(el('p','mute',tr('AI ตอบกลับผิดรูปแบบ ลองใหม่อีกครั้ง')))})})
+  .catch(e=>{if(ok())openSheet(p=>{sheetHead(p,tr('ตัวอย่างคำตอบ'));p.append(el('p','mute',e.message))})});
+}
 
 /* ---------- practice (scripted) ---------- */
 function practice(target,opt){opt=opt||{};openSheet(p=>{
@@ -1170,7 +1404,8 @@ function practice(target,opt){opt=opt||{};openSheet(p=>{
     res.innerHTML='';
     if(!out||!out.text){res.append(el('p','mute',tr('ไม่ได้ยินเสียงค่ะ ลองใหม่อีกครั้ง')));return}
     track(out.words);
-    const sc=out.pron!=null?out.pron:out.acc;const big=el('div','big',sc!=null?sc+'':'-');big.style.color=scoreColor(sc);res.append(big);
+    const sc=out.pron!=null?out.pron:out.acc;const big=el('div','big','-');big.style.color=sc!=null?scoreColor(sc):'';res.append(big);countUp(big,sc,700);
+    if(sc!=null&&sc>=90)setTimeout(()=>{if(!big.isConnected)return;const q=big.getBoundingClientRect();confetti(45,q.left+q.width/2,q.top+q.height/2)},250);
     res.append(el('p','mute',sc==null?tr('Azure ส่งคะแนนไม่ทัน ลองพูดอีกครั้งแล้วรอสักครู่ก่อนกดตรวจค่ะ'):sc>=THR().g?tr('ผ่านค่ะ เยี่ยมมาก'):sc>=THR().m?tr('ใกล้แล้วค่ะ แตะคำสีเหลือง/แดงเพื่อดูจุดที่ต้องแก้'):tr('ลองฟังตัวอย่างแล้วพูดใหม่อีกครั้งค่ะ')));
     const ws=el('div','target');renderWords(ws,out.words,out.text);res.append(ws);
     [[tr('ความถูกต้อง'),out.acc],[tr('ความคล่อง'),out.flu],[tr('ครบถ้วน'),out.comp],[tr('จังหวะ/น้ำเสียง'),out.pros]].forEach(([k,v])=>{if(v==null)return;res.append(el('div','mute',k+' '+v));const b=el('div','bar');const i=el('i');i.style.width=v+'%';b.append(i);res.append(b)});
@@ -1185,9 +1420,9 @@ const LESSON_SCHEMA={type:'object',properties:{items:{type:'array',items:{type:'
 function lessonItems(j){try{localStorage.setItem('kk_lastLesson',JSON.stringify(j).slice(0,4000))}catch(e){}let a=j&&(j.items||j.sentences||j.lesson);if(typeof a==='string'){try{a=JSON.parse(a)}catch(e){a=null}}if(a&&!Array.isArray(a)&&Array.isArray(a.items))a=a.items;if(!Array.isArray(a)&&j&&typeof j==='object')a=Object.values(j).find(Array.isArray);if(!Array.isArray(a))return [];return a.map(x=>{if(typeof x==='string'){try{x=JSON.parse(x)}catch(e){return {en:x}}}if(x&&typeof x==='object'&&typeof x.en!=='string'){const e=x.english||x.sentence||x.text||x.en_sentence;if(typeof e==='string')x.en=e}return x}).filter(x=>x&&typeof x.en==='string'&&x.en.trim()).map(x=>({en:x.en.trim(),th:toText(x.th||''),focus_th:toText(x.focus_th||'')})).slice(0,5)}
 async function startLesson(){
   if(!hasAI()){toast(tr('ใส่ Claude API Key ในหน้าตั้งค่าก่อนค่ะ'));return show('settings')}
-  const tok=++lessonTok;
+  const tok=++prepTok;
   prepSheet(tr('ครูกุยกำลังเตรียมบทเรียน'),[tr('กำลังดูเสียงที่คุณยังพลาดบ่อย...'),tr('กำลังเลือกประโยคที่ใช้ได้จริง...'),tr('กำลังเขียนคำอธิบายภาษาไทย...'),tr('เกือบเสร็จแล้วค่ะ...')]);
-  const live=()=>tok===lessonTok&&prepOn();
+  const live=()=>tok===prepTok&&prepOn();
   const t0=Date.now();
   let items;
   try{const j=await ai(`Create a short daily speaking lesson for a Thai adult learner who works in property/apartment management. Level: ${LEVEL[cfg.level]}. Known weak points: ${weakText()}. Make 5 useful spoken sentences (8-14 words) that practise these weak points (if none known, practise common Thai-speaker problems: final consonants, th, r/l, verb tense). Return {"items":[5 objects {"en":"English sentence","th":"Thai meaning","focus_th":"short Thai note on what this sentence practises"}]} — items must be a real array, not a string.`,LESSON_SCHEMA);items=lessonItems(j)}
@@ -1202,7 +1437,10 @@ async function startLesson(){
       addMinutes(Math.max(1,Math.round((Date.now()-t0)/60000)));
       const avg=scores.length?Math.round(scores.reduce((a,c)=>a+c,0)/scores.length):null;
       hist.push({id:Date.now(),date:today(),t:tr('บทเรียนวันนี้'),pron:avg,gram:null,flu:null,msgs:items.map(x=>({role:'me',text:x.en}))});hist=hist.slice(-80);saveAll();
-      return openSheet(p=>{sheetHead(p,tr('จบบทเรียนแล้ว'));const b=el('div','big',avg!=null?avg+'':'-');b.style.color=scoreColor(avg);p.append(b,el('p','mute',tr('คะแนนออกเสียงเฉลี่ยของบทเรียนวันนี้ เก่งมากค่ะ')));const x=el('button','btn w',tr('กลับหน้าแรก'));x.onclick=()=>{closeSheet();renderHome()};p.append(x)});
+      openSheet(p=>{sheetHead(p,tr('จบบทเรียนแล้ว'));const w=el('div','lessonEnd');const k=el('div','endKui'+(avg!=null&&avg>=75?' happy':''));k.innerHTML=kuiSvg();w.append(k,scoreRing(avg,null,true));
+        const msg=avg==null?tr('จบบทเรียนแล้ว เก่งมากค่ะ'):avg>=90?tr('ยอดเยี่ยมมากค่ะ! ออกเสียงชัดมาก'):avg>=75?tr('เก่งมากค่ะ ฝึกต่อเนื่องแบบนี้นะคะ'):tr('ไม่เป็นไรค่ะ ฝึกซ้ำอีกนิด กุยเชื่อว่าทำได้');
+        p.append(w,el('h3','',msg),el('p','mute',tr('คะแนนออกเสียงเฉลี่ยของบทเรียนวันนี้')));const x=el('button','btn w',tr('กลับหน้าแรก'));x.onclick=()=>{closeSheet();renderHome()};p.append(x)});
+      if(avg!=null&&avg>=80)cheer('');newBadges();return;
     }
     const it=items[i];const dots=el('div','dotsnav');items.forEach((_,k)=>dots.append(el('i',k===i?'on':'')));
     practice(it.en,{title:tr('บทเรียนวันนี้ ')+(i+1)+'/'+items.length,step:dots,th:(it.th||'')+(it.focus_th?' · '+it.focus_th:''),nextLabel:i<items.length-1?tr('ประโยคถัดไป'):tr('ดูผลบทเรียน'),onDone:sc=>{if(sc!=null)scores.push(sc);step(i+1)}});
@@ -1245,7 +1483,7 @@ $('#endBtn').onclick=async()=>{clearHF();pending=null;if(pvRes){const x=pvRes;hi
   stopSpeak();
   const mine=S.msgs.filter(m=>m.role==='me');if(!mine.length){show('home');return}
   addMinutes(Math.max(1,Math.round((Date.now()-S.start)/60000)));stats.sessions=(stats.sessions||0)+1;saveAll();
-  show('summary');$('#sumSub').textContent=S.sc.t;const body=$('#sumBody');body.innerHTML='';body.append(el('p','mute',tr('ครูกุยกำลังวิเคราะห์...')));
+  show('summary');$('#sumSub').textContent=S.sc.t;const body=$('#sumBody');body.innerHTML='';const pw=prepEl(tr('ครูกุยกำลังตรวจบทสนทนา'),[tr('กำลังอ่านบทสนทนาของคุณ...'),tr('กำลังให้คะแนนความคล่องและไวยากรณ์...'),tr('กำลังเลือกคำศัพท์น่าใช้...'),tr('เกือบเสร็จแล้วค่ะ...')],'review');pw.classList.add('inline');body.append(pw);
   const av=k=>{const v=S.prons.map(x=>x[k]).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,c)=>a+c,0)/v.length):null};
   const weak={};S.prons.forEach(p=>p.words.forEach(w=>{const pa=w.PronunciationAssessment||{};if(pa.AccuracyScore!=null&&pa.AccuracyScore<THR().g){const k=w.Word.toLowerCase();weak[k]=weak[k]||w}}));
   const entry={id:Date.now(),date:today(),t:S.sc.t,pron:av('acc'),flu:null,gram:null,msgs:S.msgs.map(m=>({role:m.role,text:m.text}))};
@@ -1255,19 +1493,21 @@ ${transcript()}
 Return JSON {"fluency":0-10,"grammar":0-10,"vocabulary":0-10,"strengths_th":"","improve_th":"","phrases":[{"wrong":"","right":"","explain_th":""}],"new_words":[{"en":"","th":""}]}
 Thai text: friendly, polite female tone: end statements with ค่ะ and questions with คะ, never ครับ. phrases: up to 5 of the learner's most useful mistakes. new_words: up to 5 useful words/phrases for this topic.`);
     entry.flu=j.fluency*10;entry.gram=j.grammar*10;
+    await prepDone(tr('สรุปเสร็จแล้วค่ะ!'),pw);
     body.innerHTML='';
-    const top=el('div','card');[[tr('ความคล่อง'),j.fluency*10],[tr('ไวยากรณ์'),j.grammar*10],[tr('คำศัพท์'),j.vocabulary*10],[tr('การออกเสียง'),entry.pron]].forEach(([k,v])=>{if(v==null||isNaN(v))return;top.append(el('div','mute',k+' '+v+'/100'));const b=el('div','bar');const i=el('i');i.style.width=v+'%';b.append(i);top.append(b)});body.append(top);
+    const top=el('div','card rings'),vals=[];[[tr('ความคล่อง'),j.fluency*10],[tr('ไวยากรณ์'),j.grammar*10],[tr('คำศัพท์'),j.vocabulary*10],[tr('การออกเสียง'),entry.pron]].forEach(([k,v])=>{if(v==null||v===''||isNaN(v))return;v=Math.max(0,Math.min(100,Math.round(+v)));vals.push(v);top.append(scoreRing(v,k))});if(vals.length)body.append(top);
+    if(vals.length&&vals.reduce((a,c)=>a+c,0)/vals.length>=80)cheer('');
     const s=el('div','card');s.style.marginTop='10px';s.append(el('b','',tr('จุดเด่น')),el('p','',j.strengths_th||''),el('b','',tr('ควรพัฒนา')),el('p','',j.improve_th||''));body.append(s);
     const ws=Object.values(weak);if(ws.length){body.append(el('h2','',tr('คำที่ควรฝึกออกเสียง')));const c=el('div','card');ws.slice(0,10).forEach(w=>{const b=el('span','w bad',w.Word);b.onclick=()=>wordSheet(w);c.append(b,document.createTextNode('  '))});body.append(c)}
     if((j.phrases||[]).length){body.append(el('h2','',tr('ประโยคที่ควรแก้')));j.phrases.forEach(ph=>{const c=el('div','card');c.style.marginBottom='8px';const wr=el('div','',ph.wrong);wr.style.cssText='color:var(--bad);text-decoration:line-through';c.append(wr,el('div','',ph.right),el('p','mute',ph.explain_th||''));const r=el('div','tools');const a=el('button','chip',tr('ฟัง'));a.onclick=()=>speak(ph.right);const d=el('button','chip',tr('เก็บไว้ทวน'));d.onclick=()=>{addReview(ph.wrong,ph.right,ph.explain_th);d.textContent=tr('เก็บแล้ว');d.disabled=true};r.append(a,d);c.append(r);body.append(c)})}
     if((j.new_words||[]).length){body.append(el('h2','',tr('คำศัพท์น่าใช้')));const c=el('div','card');j.new_words.forEach(w=>{const r=el('div','row');r.style.marginBottom='6px';const a=el('button','chip',tr('ฟัง'));a.onclick=()=>speak(w.en);r.append(a,el('span','',w.en+' — '+(w.th||'')));c.append(r)});body.append(c)}
   }catch(e){body.innerHTML='';body.append(el('p','mute',tr('สรุปไม่สำเร็จ: ')+e.message))}
-  hist.push(entry);hist=hist.slice(-80);saveAll();
+  hist.push(entry);hist=hist.slice(-80);saveAll();newBadges();
 };
 $('#sumHome').onclick=()=>show('home');
 
 /* ---------- review ---------- */
-function addReview(wrong,right,ex){if(review.some(r=>r.right===right))return;review.unshift({wrong:wrong,right:right,ex:ex||'',at:today()});saveAll();toast(tr('เก็บไว้ในคลังทวนแล้วค่ะ'))}
+function addReview(wrong,right,ex){if(review.some(r=>r.right===right))return;review.unshift({wrong:wrong,right:right,ex:ex||'',at:today()});saveAll();toast(tr('เก็บไว้ในคลังทวนแล้วค่ะ'));if(review.length===20)setTimeout(newBadges,2700)}
 function renderReview(){
   $('#revSub').textContent=review.length+tr(' ประโยค');const l=$('#revList');l.innerHTML='';
   if(!review.length){const c=el('div','card');c.append(el('p','mute',tr('ยังไม่มีประโยคในคลังค่ะ ตอนคุยกับครูกุย ถ้าประโยคไหนถูกแก้ ให้กด "เก็บไว้ทวน"')));l.append(c);return}
@@ -1275,6 +1515,24 @@ function renderReview(){
     const t=el('div','tools');const a=el('button','chip',tr('ฟัง'));a.onclick=()=>speak(r.right);const b=el('button','chip',tr('ฝึกพูด'));b.onclick=()=>practice(r.right);const d=el('button','chip',tr('ลบ'));d.onclick=()=>{review.splice(i,1);saveAll();renderReview()};t.append(a,b,d);c.append(t);l.append(c)});
 }
 
+function badgeList(){const best=Math.max(0,...hist.map(h=>h.pron||0));const st=streak();const ss=stats.sessions||0;
+  return [['3',tr('ติดกัน 3 วัน'),st>=3],['7',tr('ติดกัน 7 วัน'),st>=7],['30',tr('ติดกัน 30 วัน'),st>=30],['1st',tr('คุยครั้งแรก'),ss>=1],['10',tr('คุยครบ 10 ครั้ง'),ss>=10],['50',tr('คุยครบ 50 ครั้ง'),ss>=50],['90+',tr('ออกเสียง 90+'),best>=90],['20',tr('เก็บประโยค 20'),review.length>=20]]}
+/* v3.10.0: celebrate a badge the first time it is earned. The first run only records what you already have. */
+function newBadges(init){const got=badgeList().filter(b=>b[2]);const seen=LS.get('kk_badges',null);
+  if(!Array.isArray(seen)){LS.set('kk_badges',got.map(b=>b[0]));return}if(init)return;
+  const fresh=got.filter(b=>!seen.includes(b[0]));if(!fresh.length)return;
+  LS.set('kk_badges',seen.concat(fresh.map(b=>b[0])));LS.set('kk_badgeNew',LS.get('kk_badgeNew',[]).concat(fresh.map(b=>b[0])));
+  fresh.forEach(b=>cheer(tr('ได้เหรียญใหม่ค่ะ: ')+b[1]))}
+function renderCal(){const c=$('#calCard');if(!c)return;c.innerHTML='';const st=streak(),goal=+cfg.goalMin||10;
+  const top=el('div','calTop');const fl=el('span','flame'+(st>0?' on':''));fl.innerHTML=FLAME;const tx=el('div');
+  const now=new Date(),dow=(now.getDay()+6)%7,start=new Date(now.getFullYear(),now.getMonth(),now.getDate()-dow-28);
+  const g=el('div','cal');(cfg.lang==='en'?['M','T','W','T','F','S','S']:['จ','อ','พ','พฤ','ศ','ส','อา']).forEach(d=>{const x=el('i','dw');x.textContent=d;g.append(x)});
+  let days=0,mins=0;const tk=today();
+  for(let i=0;i<35;i++){const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),k=dkey(d),m=+stats.days[k]||0,fu=k>tk;
+    const lv=m<=0?0:m<goal/2?1:m<goal?2:3;const x=el('i','d l'+lv+(k===tk?' td':'')+(fu?' fu':''));x.title=k+(m?' · '+Math.round(m)+' '+tr('นาที'):'');if(m>0&&!fu){days++;mins+=m}g.append(x)}
+  tx.append(el('b','',st>0?st+tr(' วันติดกัน'):tr('เริ่มสะสมวันติดกันได้เลยค่ะ')),el('div','mute',tr('5 สัปดาห์ล่าสุด: ฝึก ')+days+tr(' วัน · ')+Math.round(mins)+' '+tr('นาที')));top.append(fl,tx);
+  const lg=el('div','calLg');lg.append(document.createTextNode(tr('น้อย')+' '));['l0','l1','l2','l3'].forEach(k=>lg.append(el('i',k)));lg.append(document.createTextNode(' '+tr('ครบเป้า')));
+  c.append(top,g,lg)}
 /* ---------- progress ---------- */
 function renderProgress(){
   const ch=$('#chart');const pts=hist.slice(-20);const W=320,H=150,P=14;
@@ -1289,9 +1547,8 @@ function renderProgress(){
   const wg=$('#weakGram');wg.innerHTML='';const g=weakGram();
   if(!g.length)wg.append(el('p','mute',tr('ยังไม่พบจุดที่ผิดซ้ำค่ะ')));
   g.forEach(x=>{const r=el('div','ws');r.style.gridTemplateColumns='minmax(0,1fr) 54px';const mid=el('div');mid.append(el('div','',GRAM_TH[x.tag]||x.tag));if(x.ex)mid.append(el('div','mute',tr('เช่น ')+x.ex));r.append(mid,el('span','n',x.n+tr(' ครั้ง')));r.classList.add('click');r.onclick=()=>gramSheet(x.tag);wg.append(r)});
-  const best=Math.max(0,...hist.map(h=>h.pron||0));const st=streak();const ss=stats.sessions||0;
-  const B=[['3',tr('ติดกัน 3 วัน'),st>=3],['7',tr('ติดกัน 7 วัน'),st>=7],['30',tr('ติดกัน 30 วัน'),st>=30],['1st',tr('คุยครั้งแรก'),ss>=1],['10',tr('คุยครบ 10 ครั้ง'),ss>=10],['50',tr('คุยครบ 50 ครั้ง'),ss>=50],['90+',tr('ออกเสียง 90+'),best>=90],['20',tr('เก็บประโยค 20'),review.length>=20]];
-  const bd=$('#badges');bd.innerHTML='';B.forEach(([s,t,got])=>{const d=el('div','bdg'+(got?' got':''));d.append(el('div','md',s),el('div','',t));bd.append(d)});
+  renderCal();newBadges();const fresh=LS.get('kk_badgeNew',[]);LS.set('kk_badgeNew',[]);
+  const bd=$('#badges');bd.innerHTML='';badgeList().forEach(([s,t,got])=>{const d=el('div','bdg'+(got?' got':'')+(got&&fresh.includes(s)?' new':''));d.append(el('div','md',s),el('div','',t));bd.append(d)});
   const hl=$('#histList');hl.innerHTML='';if(!hist.length)hl.append(el('p','mute',tr('ยังไม่มีประวัติค่ะ')));
   hist.slice().reverse().slice(0,30).forEach(h=>{const b=el('button','hist');const l=el('div');l.append(el('div','',h.t),el('div','mute',h.date));b.append(l,el('div','mute',h.pron!=null?tr('ออกเสียง ')+h.pron:''));b.onclick=()=>openSheet(p=>{sheetHead(p,h.t+' · '+h.date);(h.msgs||[]).forEach(m=>{const d=el('div','m '+(m.role==='ai'?'ai':'me'));d.style.marginBottom='8px';d.append(el('div','',m.text));p.append(d)})});hl.append(b)});
 }
@@ -1351,7 +1608,7 @@ $('#saveSet').onclick=()=>{readSet();
   LS.set('lumi_cfg',cfg);toast(tr('บันทึกแล้วค่ะ'));if(cfg.azKey)show('home')};
 $('#testVoice').onclick=()=>{readSet();$('#testOut').textContent=hasAz()?tr('กำลังทดสอบเสียง Azure...'):tr('ยังไม่มี Azure Key ใช้เสียงเครื่องแทน');speak("Hi, I'm Kui. Nice to meet you!").then(()=>$('#testOut').textContent=tr('ถ้าได้ยินเสียง แสดงว่าใช้ได้ค่ะ'))};
 $('#testGem').onclick=async()=>{readSet();$('#testOut').textContent=tr('กำลังทดสอบ AI...');try{const j=await ai('Return JSON {"ok":"AI is working"}');$('#testOut').textContent=tr('สำเร็จ: ')+j.ok}catch(e){$('#testOut').textContent=tr('ไม่สำเร็จ: ')+e.message}};
-$('#clearAll').onclick=()=>openSheet(p=>{sheetHead(p,tr('ล้างข้อมูลทั้งหมด?'));p.append(el('p','mute',tr('ประวัติ สถิติ จุดอ่อน และคลังทวนจะหายทั้งหมด (Key ยังอยู่)')));const y=el('button','btn a w',tr('ล้างข้อมูล'));y.onclick=()=>{stats={days:{},sessions:0};review=[];prof={snd:{},words:{},gram:{}};hist=[];saveAll();closeSheet();toast(tr('ล้างแล้วค่ะ'))};p.append(y)});
+$('#clearAll').onclick=()=>openSheet(p=>{sheetHead(p,tr('ล้างข้อมูลทั้งหมด?'));p.append(el('p','mute',tr('ประวัติ สถิติ จุดอ่อน และคลังทวนจะหายทั้งหมด (Key ยังอยู่)')));const y=el('button','btn a w',tr('ล้างข้อมูล'));y.onclick=()=>{stats={days:{},sessions:0};review=[];prof={snd:{},words:{},gram:{}};hist=[];saveAll();LS.set('kk_badges',[]);LS.set('kk_badgeNew',[]);closeSheet();toast(tr('ล้างแล้วค่ะ'));renderHome()};p.append(y)});
 
 /* ---------- onboarding ---------- */
 function onboard(){
@@ -1407,6 +1664,7 @@ window.addEventListener('popstate',()=>{
   const d=gDepth();if(d>0){backSkip=1;history.go(-d)}
   clearTimeout(backT);backT=setTimeout(()=>{backT=null;backArm=0},2000);
 });
+newBadges(true);
 /* ---------- transfer settings via QR ---------- */
 const XF=['provider','clKey','clModel','azKey','azRegion','gemKey','gemModel','level','voice','rate','goalMin','theme'];
 $('#qrBtn').onclick=()=>{readSet();
