@@ -1,4 +1,4 @@
-const C='krukui-v37';
+const C='krukui-v38';
 const SHELL=['./','index.html','manifest.webmanifest','kui-192.png','kui-512.png','kui-maskable-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
